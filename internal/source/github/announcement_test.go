@@ -137,6 +137,8 @@ func TestParseShortAnnouncementOpenerPools(t *testing.T) {
 		{kelostext.OpenerPRFollowUpBackOnCase, model.RolePRFollowUp, "pr-widgets-followup-51-cmt5414"},
 		{kelostext.OpenerPRFollowUpNotesIn, model.RolePRFollowUp, "pr-big-widgets-followup-51-rev5415-retry2"},
 		{kelostext.OpenerConflict, model.RoleConflictFix, "vik-104-widgets-pr-conflict-51-4e5f6a7b-8c9d0e1f"},
+		{kelostext.OpenerConflictCollision, model.RoleConflictFix,
+			"vik-104-big-widgets-pr-conflict-51-4e5f6a7b-8c9d0e1f-retry2"},
 		{kelostext.OpenerConflictRoadsCrossed, model.RoleConflictFix, "vik-104-widgets-conflict-51-4e5f6a7b-8c9d0e1f"},
 		{kelostext.OpenerConflictCollision, model.RoleConflictFix,
 			"vik-104-big-widgets-conflict-51-4e5f6a7b-8c9d0e1f-retry1"},
@@ -188,6 +190,12 @@ func TestParseAnnouncementRejects(t *testing.T) {
 			"| KELOS TASK | `vik-104-widgets-followup-cmt51` |", kelostext.ErrUnparsedAnnouncement},
 		{"a review's vik Task", "HEARD YOU LOUD AND CLEAR!\n\n| | |\n|---|---|\n" +
 			"| KELOS TASK | `vik-104-widgets-review-challenger-51-4e5f6a7b` |", kelostext.ErrUnparsedAnnouncement},
+		{"task-led pr-conflict, another pull request", "PUT CAUTION IN THE SHOTGUN SEAT!\n\n| | |\n|---|---|\n" +
+			"| KELOS TASK | `vik-104-widgets-pr-conflict-52-4e5f6a7b-8c9d0e1f` |", kelostext.ErrUnparsedAnnouncement},
+		{"task-led pr-conflict, retry, another pull request", "PUT CAUTION IN THE SHOTGUN SEAT!\n\n| | |\n|---|---|\n" +
+			"| KELOS TASK | `vik-104-widgets-pr-conflict-52-4e5f6a7b-8c9d0e1f-retry1` |", kelostext.ErrUnparsedAnnouncement},
+		{"task-led pr-conflict, short hash", "PUT CAUTION IN THE SHOTGUN SEAT!\n\n| | |\n|---|---|\n" +
+			"| KELOS TASK | `vik-104-widgets-pr-conflict-51-4e5f6a7b-8c9d0e1` |", kelostext.ErrUnparsedAnnouncement},
 		{"vik conflict, another pull request", "PUT CAUTION IN THE SHOTGUN SEAT!\n\n| | |\n|---|---|\n" +
 			"| KELOS TASK | `vik-104-widgets-conflict-52-4e5f6a7b-8c9d0e1f` |", kelostext.ErrUnparsedAnnouncement},
 		{"no-task conflict, another pull request", "PUT CAUTION IN THE SHOTGUN SEAT!\n\n| | |\n|---|---|\n" +
