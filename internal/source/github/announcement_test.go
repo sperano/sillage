@@ -131,6 +131,16 @@ func TestParseShortAnnouncementOpenerPools(t *testing.T) {
 		{kelostext.OpenerPRFollowUpAnotherRound, model.RolePRFollowUp, "vikunja-104-widgets-followup-51-cmt5408"},
 		{kelostext.OpenerPRFollowUpStarted, model.RolePRFollowUp, "vikunja-104-big-widgets-followup-51-inl5409-retry3"},
 		{kelostext.OpenerPRFollowUpBackOnCase, model.RolePRFollowUp, "vikunja-104-widgets-followup-51-rev5410"},
+		{kelostext.OpenerPRFollowUpNotesIn, model.RolePRFollowUp, "vik-104-widgets-followup-51-cmt5411"},
+		{kelostext.OpenerPRFollowUpAnotherRound, model.RolePRFollowUp, "vik-104-big-widgets-followup-51-inl5412-retry1"},
+		{kelostext.OpenerPRFollowUpStarted, model.RolePRFollowUp, "vik-104-widgets-followup-51-rev5413"},
+		{kelostext.OpenerPRFollowUpBackOnCase, model.RolePRFollowUp, "pr-widgets-followup-51-cmt5414"},
+		{kelostext.OpenerPRFollowUpNotesIn, model.RolePRFollowUp, "pr-big-widgets-followup-51-rev5415-retry2"},
+		{kelostext.OpenerConflict, model.RoleConflictFix, "vik-104-widgets-pr-conflict-51-4e5f6a7b-8c9d0e1f"},
+		{kelostext.OpenerConflictRoadsCrossed, model.RoleConflictFix, "vik-104-widgets-conflict-51-4e5f6a7b-8c9d0e1f"},
+		{kelostext.OpenerConflictCollision, model.RoleConflictFix,
+			"vik-104-big-widgets-conflict-51-4e5f6a7b-8c9d0e1f-retry1"},
+		{kelostext.OpenerConflictCatchUp, model.RoleConflictFix, "pr-widgets-conflict-51-4e5f6a7b-8c9d0e1f"},
 		{kelostext.OpenerConflict, model.RoleConflictFix, testConflictTask},
 		{kelostext.OpenerConflictRoadsCrossed, model.RoleConflictFix, testConflictTask + "-retry1"},
 		{kelostext.OpenerConflictCollision, model.RoleConflictFix, testConflictTask + "-retry2"},
@@ -170,6 +180,20 @@ func TestParseAnnouncementRejects(t *testing.T) {
 			"| KELOS TASK | `pr-followup-widgets-52-c1` |", kelostext.ErrUnparsedAnnouncement},
 		{"task-led, another pull request", "HEARD YOU LOUD AND CLEAR!\n\n| | |\n|---|---|\n" +
 			"| KELOS TASK | `vikunja-104-widgets-followup-52-cmt1` |", kelostext.ErrUnparsedAnnouncement},
+		{"vik task-led, another pull request", "HEARD YOU LOUD AND CLEAR!\n\n| | |\n|---|---|\n" +
+			"| KELOS TASK | `vik-104-widgets-followup-52-cmt1` |", kelostext.ErrUnparsedAnnouncement},
+		{"no-task fallback, another pull request", "HEARD YOU LOUD AND CLEAR!\n\n| | |\n|---|---|\n" +
+			"| KELOS TASK | `pr-widgets-followup-52-cmt1` |", kelostext.ErrUnparsedAnnouncement},
+		{"a Vikunja /gordon follow-up's vik Task", "HEARD YOU LOUD AND CLEAR!\n\n| | |\n|---|---|\n" +
+			"| KELOS TASK | `vik-104-widgets-followup-cmt51` |", kelostext.ErrUnparsedAnnouncement},
+		{"a review's vik Task", "HEARD YOU LOUD AND CLEAR!\n\n| | |\n|---|---|\n" +
+			"| KELOS TASK | `vik-104-widgets-review-challenger-51-4e5f6a7b` |", kelostext.ErrUnparsedAnnouncement},
+		{"vik conflict, another pull request", "PUT CAUTION IN THE SHOTGUN SEAT!\n\n| | |\n|---|---|\n" +
+			"| KELOS TASK | `vik-104-widgets-conflict-52-4e5f6a7b-8c9d0e1f` |", kelostext.ErrUnparsedAnnouncement},
+		{"no-task conflict, another pull request", "PUT CAUTION IN THE SHOTGUN SEAT!\n\n| | |\n|---|---|\n" +
+			"| KELOS TASK | `pr-widgets-conflict-52-4e5f6a7b-8c9d0e1f` |", kelostext.ErrUnparsedAnnouncement},
+		{"vik conflict, short hash", "PUT CAUTION IN THE SHOTGUN SEAT!\n\n| | |\n|---|---|\n" +
+			"| KELOS TASK | `vik-104-widgets-conflict-51-4e5f6a7-8c9d0e1f` |", kelostext.ErrUnparsedAnnouncement},
 		{"task-led, legacy kind", "HEARD YOU LOUD AND CLEAR!\n\n| | |\n|---|---|\n" +
 			"| KELOS TASK | `vikunja-104-widgets-followup-51-c1` |", kelostext.ErrUnparsedAnnouncement},
 		{"short follow-up opener, conflict Task", "HEARD YOU LOUD AND CLEAR!\n\n| | |\n|---|---|\n" +

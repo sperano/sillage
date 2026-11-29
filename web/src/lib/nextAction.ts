@@ -86,14 +86,25 @@ function pendingReviews(story: Story, pr: PRKey): NextAction[] {
 }
 
 /**
- * The Kelos Task names of the follow-up spawners that end in the id of the
- * comment or review they answer, as internal/collector's names.go reads
- * them: vikunja-fu-…-c<id>, pr-followup-…-<kind><id>, or
- * vikunja-<task>-<workspace>-followup-<pr>-<kind><id>,
- * each with an optional retry suffix.
+ * The Kelos Task names of the follow-up spawners and of Gordon that end in
+ * the id of the comment or review they answer, as internal/collector's
+ * names.go reads them: vikunja-fu-…-c<id>, vik-<task>-<project>-followup-cmt<id>
+ * (and today's follow-up-cmt<id>), pr-followup-…-<kind><id>,
+ * pr-<workspace>-followup-<pr>-<kind><id>, or
+ * vik[unja]-<task>-<workspace>-followup-<pr>-<kind><id>, each with an
+ * optional retry suffix.
  */
-const answeringName =
-	/^(?:vikunja-fu-.*-c|pr-followup-.*-(?:[clrp]|cmt|inl|rev)|vikunja-[1-9][0-9]*-.*-followup-[1-9][0-9]*-(?:cmt|inl|rev))([1-9][0-9]*)(?:-retry[1-9][0-9]*)?$/;
+const answeringName = new RegExp(
+	'^(?:' +
+		[
+			'vikunja-fu-.*-c',
+			'vik-[1-9][0-9]*-.*-follow-?up-cmt',
+			'pr-followup-.*-(?:[clrp]|cmt|inl|rev)',
+			'pr-.*-followup-[1-9][0-9]*-(?:cmt|inl|rev)',
+			'vik(?:unja)?-[1-9][0-9]*-.*-followup-[1-9][0-9]*-(?:cmt|inl|rev)'
+		].join('|') +
+		')([1-9][0-9]*)(?:-retry[1-9][0-9]*)?$'
+);
 
 /** The id of the record an announcement's Task name says it answers, if it names one. */
 function answeredID(announcement: Event): string | undefined {

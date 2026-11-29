@@ -75,6 +75,8 @@ const (
 	hex8 = `[0-9a-f]{8}`
 	// retrySuffix matches the suffix a restarted Task's name gets.
 	retrySuffix = `(?:-retry[0-9]+)?`
+	// followUpKinds matches Gordon's request kind codes.
+	followUpKinds = `(?:cmt|inl|rev)`
 )
 
 var (
@@ -82,14 +84,25 @@ var (
 	grammar = kelostext.NewGrammar(slices.Collect(maps.Keys(rolesByPhrase))...)
 	// taskNames match the Task names Kelos gives each role's runs; the
 	// first group is the pull request number. A follow-up's name ends with
-	// the kind and id of its request.
+	// the kind and id of its request: pr-followup-<workspace>-<pr>-<kind><id>
+	// and the task-led vikunja-<task>-… of before, then Gordon's
+	// vik-<task>-<repo>-followup-<pr>-<kind><id> and, with no task,
+	// pr-<repo>-followup-<pr>-<kind><id>. A conflict's ends with its base
+	// and head: pr-conflict-<episode>, then Gordon's
+	// vik-<task>-<repo>-pr-conflict-… of today and
+	// vik-<task>-<repo>-conflict-<pr>-<base8>-<head8>, and, with no task,
+	// pr-<repo>-conflict-<pr>-<base8>-<head8>.
 	taskNames = map[model.RunRole][]*regexp.Regexp{
 		model.RolePRFollowUp: {
 			regexp.MustCompile(`^pr-followup-.+-([0-9]+)-(?:[clpr]|cmt|inl|rev)[0-9]+` + retrySuffix + `$`),
-			regexp.MustCompile(`^vikunja-[0-9]+-.+-followup-([0-9]+)-(?:cmt|inl|rev)[0-9]+` + retrySuffix + `$`),
+			regexp.MustCompile(`^vikunja-[0-9]+-.+-followup-([0-9]+)-` + followUpKinds + `[0-9]+` + retrySuffix + `$`),
+			regexp.MustCompile(`^vik-[0-9]+-.+-followup-([0-9]+)-` + followUpKinds + `[0-9]+` + retrySuffix + `$`),
+			regexp.MustCompile(`^pr-.+-followup-([0-9]+)-` + followUpKinds + `[0-9]+` + retrySuffix + `$`),
 		},
 		model.RoleConflictFix: {
 			regexp.MustCompile(`^pr-conflict-` + hex8 + `-([0-9]+)-` + hex8 + `-` + hex8 + retrySuffix + `$`),
+			regexp.MustCompile(`^vik-[0-9]+-.+-conflict-([0-9]+)-` + hex8 + `-` + hex8 + retrySuffix + `$`),
+			regexp.MustCompile(`^pr-.+-conflict-([0-9]+)-` + hex8 + `-` + hex8 + retrySuffix + `$`),
 		},
 	}
 	// markdownLink matches an inline link, [text](url).
