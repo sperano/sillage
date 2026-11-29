@@ -27,6 +27,8 @@ func TestTaskOfName(t *testing.T) {
 		{"vikunja-pr-open-widgets-7-opened", 0, "", false},
 		{"vikunja-fu-widgets-c5701", 0, "", false},
 		{"pr-followup-widgets-7-c5701", 0, "", false},
+		{"vikunja-102-widgets-followup-7-cmt5701", 0, "", false},
+		{"vikunja-102-widgets-followup-7", 0, "", false},
 		{"wiki-fu-widgets-57-c880", 0, "", false},
 		{"vikunja-widgets-agent-opus", 0, "", false},
 		{"vikunja-widgets-agent-opus-" + pastInt64, 0, "", false},
@@ -51,11 +53,18 @@ func TestPROfName(t *testing.T) {
 		{"pr-followup-big-widgets-12-l99", "big-widgets", 12, true},
 		{"pr-followup-widgets-7-r3001", "widgets", 7, true},
 		{"pr-followup-widgets-7-p3001-retry1", "widgets", 7, true},
+		{"pr-followup-widgets-7-cmt3001", "widgets", 7, true},
+		{"pr-followup-big-widgets-12-inl3001-retry2", "big-widgets", 12, true},
+		{"pr-followup-widgets-7-rev3001", "widgets", 7, true},
+		{"vikunja-102-widgets-followup-7-cmt3001", "widgets", 7, true},
+		{"vikunja-102-big-widgets-followup-12-inl3001-retry2", "big-widgets", 12, true},
+		{"vikunja-102-widgets-followup-7-rev3001", "widgets", 7, true},
 		{"vikunja-merge-widgets-7-true", "widgets", 7, true},
 		{"vikunja-merge-widgets-7-false", "widgets", 7, true},
 		{"vikunja-pr-open-widgets-8-ready_for_review", "widgets", 8, true},
 		{"pr-conflict-deadbeef-42", "", 0, false},
 		{"pr-followup-widgets-7-x1", "", 0, false},
+		{"vikunja-102-widgets-followup-7-c1", "", 0, false},
 		{"vikunja-widgets-agent-opus-7", "", 0, false},
 	}
 	for _, tt := range tests {
@@ -73,6 +82,7 @@ func TestRoleOfName(t *testing.T) {
 		"vikunja-fu-widgets-1-c2":              model.RoleTaskFollowUp,
 		"wiki-fu-widgets-57-c880":              model.RoleUnknown,
 		"pr-followup-widgets-7-c1":             model.RoleUnknown,
+		"vikunja-102-widgets-followup-7-cmt1":  model.RoleUnknown,
 		"":                                     model.RoleUnknown,
 	}
 	for name, want := range tests {
