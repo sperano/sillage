@@ -22,6 +22,10 @@ const (
 	idPattern = `[1-9][0-9]*`
 	// retrySuffix ends the name of a follow-up a reconciler started again.
 	retrySuffix = `(?:-retry` + idPattern + `)?`
+	// prFollowUpKindPattern matches the legacy and current request kind codes.
+	prFollowUpKindPattern = `(?:[clrp]|cmt|inl|rev)`
+	// currentPRFollowUpKindPattern matches Gordon's current request kind codes.
+	currentPRFollowUpKindPattern = `(?:cmt|inl|rev)`
 )
 
 var (
@@ -34,11 +38,18 @@ var (
 	// otherVikunjaName: the bookkeeping Tasks that share the vikunja-
 	// prefix and end in a number of their own.
 	otherVikunjaName = regexp.MustCompile(`^vikunja-(?:fu|merge|pr-open)-`)
-	// prRunNames: pr-followup-<workspace>-<number>-<c|l|r|p><id>,
+	// taskLedPRFollowUpName starts a PR follow-up name with its Vikunja task.
+	// It is checked before the broad implementation Task name pattern.
+	taskLedPRFollowUpName = regexp.MustCompile(`^vikunja-` + idPattern + `-` + k8sLabelPattern + `-followup-`)
+	// prRunNames: pr-followup-<workspace>-<number>-<kind><id>,
+	// vikunja-<task>-<workspace>-followup-<number>-<kind><id>,
 	// vikunja-merge-<workspace>-<number>-<merged>, and
 	// vikunja-pr-open-<workspace>-<number>-<action>.
 	prRunNames = []*regexp.Regexp{
-		regexp.MustCompile(`^pr-followup-(` + k8sLabelPattern + `)-(` + idPattern + `)-[clrp]` + idPattern +
+		regexp.MustCompile(`^pr-followup-(` + k8sLabelPattern + `)-(` + idPattern + `)-` + prFollowUpKindPattern + idPattern +
+			retrySuffix + `$`),
+		regexp.MustCompile(`^vikunja-` + idPattern + `-(` + k8sLabelPattern + `)-followup-(` + idPattern + `)-` +
+			currentPRFollowUpKindPattern + idPattern +
 			retrySuffix + `$`),
 		regexp.MustCompile(`^vikunja-merge-(` + k8sLabelPattern + `)-(` + idPattern + `)-(?:true|false)$`),
 		regexp.MustCompile(`^vikunja-pr-open-(` + k8sLabelPattern + `)-(` + idPattern + `)-[a-z_]+$`),
@@ -51,7 +62,7 @@ func taskOfName(name string) (int64, model.RunRole, bool) {
 	if m := taskFollowUpName.FindStringSubmatch(name); m != nil {
 		return taskOfID(m[1], model.RoleTaskFollowUp)
 	}
-	if otherVikunjaName.MatchString(name) {
+	if otherVikunjaName.MatchString(name) || taskLedPRFollowUpName.MatchString(name) {
 		return 0, "", false
 	}
 	if m := taskRunName.FindStringSubmatch(name); m != nil {

@@ -81,12 +81,16 @@ var (
 	// grammar parses the announcements of rolesByPhrase.
 	grammar = kelostext.NewGrammar(slices.Collect(maps.Keys(rolesByPhrase))...)
 	// taskNames match the Task names Kelos gives each role's runs; the
-	// group is the pull request number. A follow-up's name ends with the
-	// kind (c: comment, l: inline comment, r: review, p: polled review)
-	// and id of its request.
-	taskNames = map[model.RunRole]*regexp.Regexp{
-		model.RolePRFollowUp:  regexp.MustCompile(`^pr-followup-.+-([0-9]+)-[clpr][0-9]+` + retrySuffix + `$`),
-		model.RoleConflictFix: regexp.MustCompile(`^pr-conflict-` + hex8 + `-([0-9]+)-` + hex8 + `-` + hex8 + retrySuffix + `$`),
+	// first group is the pull request number. A follow-up's name ends with
+	// the kind and id of its request.
+	taskNames = map[model.RunRole][]*regexp.Regexp{
+		model.RolePRFollowUp: {
+			regexp.MustCompile(`^pr-followup-.+-([0-9]+)-(?:[clpr]|cmt|inl|rev)[0-9]+` + retrySuffix + `$`),
+			regexp.MustCompile(`^vikunja-[0-9]+-.+-followup-([0-9]+)-(?:cmt|inl|rev)[0-9]+` + retrySuffix + `$`),
+		},
+		model.RoleConflictFix: {
+			regexp.MustCompile(`^pr-conflict-` + hex8 + `-([0-9]+)-` + hex8 + `-` + hex8 + retrySuffix + `$`),
+		},
 	}
 	// markdownLink matches an inline link, [text](url).
 	markdownLink = regexp.MustCompile(`\[([^\]]*)\]\([^)]*\)`)
@@ -109,11 +113,20 @@ func parseAnnouncement(body string, number int) (announcement, error) {
 		return announcement{}, err
 	}
 	role := rolesByPhrase[s.Phrase]
-	m := taskNames[role].FindStringSubmatch(s.TaskName)
-	if m == nil || m[1] != strconv.Itoa(number) {
+	if !taskNameMatchesPR(role, s.TaskName, strconv.Itoa(number)) {
 		return announcement{}, kelostext.ErrUnparsedAnnouncement
 	}
 	return announcement{Start: s, Role: role}, nil
+}
+
+// taskNameMatchesPR reports whether name is a Task of role for number.
+func taskNameMatchesPR(role model.RunRole, name, number string) bool {
+	for _, pattern := range taskNames[role] {
+		if match := pattern.FindStringSubmatch(name); match != nil && match[1] == number {
+			return true
+		}
+	}
+	return false
 }
 
 // markdownText is the text of the Markdown Kelos posts: links reduced to

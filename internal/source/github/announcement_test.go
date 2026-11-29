@@ -125,6 +125,12 @@ func TestParseShortAnnouncementOpenerPools(t *testing.T) {
 		{kelostext.OpenerPRFollowUpBackOnCase, model.RolePRFollowUp, "pr-followup-widgets-51-l5402"},
 		{kelostext.OpenerPRFollowUpNotesIn, model.RolePRFollowUp, "pr-followup-widgets-51-r5403"},
 		{kelostext.OpenerPRFollowUpAnotherRound, model.RolePRFollowUp, "pr-followup-widgets-51-p5404"},
+		{kelostext.OpenerPRFollowUpStarted, model.RolePRFollowUp, "pr-followup-widgets-51-cmt5405"},
+		{kelostext.OpenerPRFollowUpBackOnCase, model.RolePRFollowUp, "pr-followup-widgets-51-inl5406-retry2"},
+		{kelostext.OpenerPRFollowUpNotesIn, model.RolePRFollowUp, "pr-followup-widgets-51-rev5407"},
+		{kelostext.OpenerPRFollowUpAnotherRound, model.RolePRFollowUp, "vikunja-104-widgets-followup-51-cmt5408"},
+		{kelostext.OpenerPRFollowUpStarted, model.RolePRFollowUp, "vikunja-104-big-widgets-followup-51-inl5409-retry3"},
+		{kelostext.OpenerPRFollowUpBackOnCase, model.RolePRFollowUp, "vikunja-104-widgets-followup-51-rev5410"},
 		{kelostext.OpenerConflict, model.RoleConflictFix, testConflictTask},
 		{kelostext.OpenerConflictRoadsCrossed, model.RoleConflictFix, testConflictTask + "-retry1"},
 		{kelostext.OpenerConflictCollision, model.RoleConflictFix, testConflictTask + "-retry2"},
@@ -162,6 +168,10 @@ func TestParseAnnouncementRejects(t *testing.T) {
 			"KELOS TASK `" + testConflictTask + "`.", kelostext.ErrUnparsedAnnouncement},
 		{"short, another pull request", "HEARD YOU LOUD AND CLEAR!\n\n| | |\n|---|---|\n" +
 			"| KELOS TASK | `pr-followup-widgets-52-c1` |", kelostext.ErrUnparsedAnnouncement},
+		{"task-led, another pull request", "HEARD YOU LOUD AND CLEAR!\n\n| | |\n|---|---|\n" +
+			"| KELOS TASK | `vikunja-104-widgets-followup-52-cmt1` |", kelostext.ErrUnparsedAnnouncement},
+		{"task-led, legacy kind", "HEARD YOU LOUD AND CLEAR!\n\n| | |\n|---|---|\n" +
+			"| KELOS TASK | `vikunja-104-widgets-followup-51-c1` |", kelostext.ErrUnparsedAnnouncement},
 		{"short follow-up opener, conflict Task", "HEARD YOU LOUD AND CLEAR!\n\n| | |\n|---|---|\n" +
 			"| KELOS TASK | `" + testConflictTask + "` |", kelostext.ErrUnparsedAnnouncement},
 		{"short conflict opener, follow-up Task", "PUT CAUTION IN THE SHOTGUN SEAT!\n\n| | |\n|---|---|\n" +
