@@ -142,8 +142,8 @@ func (a *assembly) linkedRepositories(set *repositorySet) {
 
 // namedProjects adds the repositories that the projects of the story's
 // announced Task names, and of its runs no label places, map to: the
-// spawners name a task's Tasks vikunja-<project>-…, after the same
-// project its runs' labels carry.
+// spawners and Gordon name a task's Tasks after the same project its runs'
+// labels carry (vikunja-<project>-…, vik-<task>-<project>-…).
 func (a *assembly) namedProjects(set *repositorySet) {
 	id := a.root.Task.ID
 	for _, e := range a.eventsOf(model.KindRunAnnounced) {

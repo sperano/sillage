@@ -163,12 +163,20 @@ describe('agent requests', () => {
 		'vikunja-fu-widgets-104-c5499-retry1',
 		'pr-followup-widgets-7-r5499',
 		'pr-followup-widgets-7-l5499-retry2',
+		'pr-followup-widgets-7-p5499',
 		'pr-followup-widgets-7-cmt5499',
 		'pr-followup-widgets-7-inl5499-retry2',
 		'pr-followup-widgets-7-rev5499',
 		'vikunja-104-widgets-followup-7-cmt5499',
 		'vikunja-104-big-widgets-followup-7-inl5499-retry2',
-		'vikunja-104-widgets-followup-7-rev5499'
+		'vikunja-104-widgets-followup-7-rev5499',
+		'vik-104-widgets-followup-cmt5499',
+		'vik-104-widgets-follow-up-cmt5499-retry1',
+		'vik-104-widgets-followup-7-cmt5499',
+		'vik-104-big-widgets-followup-7-inl5499-retry2',
+		'vik-104-widgets-followup-7-rev5499',
+		'pr-widgets-followup-7-cmt5499',
+		'pr-big-widgets-followup-7-rev5499-retry1'
 	])('an announcement whose Task name %s names the request answers it', (name) => {
 		const s = announcedAs(name);
 		s.events.push(request('2026-03-05T14:00:00Z'));
@@ -179,7 +187,10 @@ describe('agent requests', () => {
 		'vikunja-fu-widgets-104-c5500',
 		'pr-followup-widgets-7-c54990',
 		'pr-followup-widgets-7-cmt5500',
-		'vikunja-104-widgets-followup-7-rev5500'
+		'vikunja-104-widgets-followup-7-rev5500',
+		'vik-104-widgets-followup-cmt5500',
+		'vik-104-widgets-followup-7-cmt5500',
+		'pr-widgets-followup-7-rev5500'
 	])('an announcement whose Task name %s names another request leaves it waiting', (name) => {
 		const s = announcedAs(name);
 		const r = request('2026-03-05T14:00:00Z');
@@ -187,8 +198,12 @@ describe('agent requests', () => {
 		expect(nextActions(s)).toEqual([{ kind: 'agent', request: r }]);
 	});
 
-	test('an announcement whose Task name names no request answers an earlier one', () => {
-		const s = announcedAs('vikunja-widgets-agent-opus-104');
+	test.each([
+		'vikunja-widgets-agent-opus-104',
+		'vik-104-widgets-impl-opus',
+		'vik-104-widgets-review-challenger-7-0a1b2c3d'
+	])('an announcement whose Task name %s names no request answers an earlier one', (name) => {
+		const s = announcedAs(name);
 		s.events.push(request('2026-03-05T14:00:00Z'));
 		expect(nextActions(s)).toEqual([]);
 	});

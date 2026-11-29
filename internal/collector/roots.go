@@ -21,7 +21,7 @@ type Discovered struct {
 // Discover returns the roots the runs of one Kelos read name, in ref
 // order: the Vikunja task of a run's task label, of its branch
 // kelos/vikunja-<id>, or of its Task name by the task and comment
-// spawners' conventions. A run can name several roots, and is listed with
+// spawners' and Gordon's conventions. A run can name several roots, and is listed with
 // each.
 func (c *Collector) Discover(snap kelos.Snapshot) ([]Discovered, error) {
 	recs, err := kelos.Normalize(c.cfg.Kelos, snap)

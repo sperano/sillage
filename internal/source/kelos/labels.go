@@ -1,8 +1,8 @@
 package kelos
 
 import (
+	"regexp"
 	"strconv"
-	"strings"
 
 	"github.com/sperano/sillage/internal/model"
 )
@@ -17,7 +17,13 @@ const (
 	// labelWorkspace names the workspace (repository) of the Tasks that
 	// have no project label: PR follow-ups and bookkeeping.
 	labelWorkspace = "workspace"
+	// labelDiscuss, set to discussLabelValue, marks a run Gordon starts
+	// for a task labelled discuss.
+	labelDiscuss = "discuss"
 )
+
+// discussLabelValue is the value of the discuss label on a discuss run.
+const discussLabelValue = "true"
 
 // The values of the role label. A Task the task spawner starts has no role
 // label, only a task label.
@@ -30,9 +36,32 @@ const (
 	roleConflictReconcile = "conflict-reconcile"
 )
 
-// discussNamePrefix starts the name of a Task the task spawner starts for
-// a task labelled discuss: such a Task carries no label saying so.
-const discussNamePrefix = "vikunja-discuss-"
+// discussNames are the names of the Tasks started for a task labelled
+// discuss, by form: a Task without the discuss label says so only by its
+// name. The TaskSpawners' vikunja-discuss-<project>-<variant>-<task>,
+// Gordon's vikunja-<task>-<project>-<variant>-discuss and its
+// vik-<task>-<project>-discuss-<variant>, each maybe with -retry<n>.
+var discussNames = []struct {
+	// note names the form in a role's reason.
+	note    string
+	pattern *regexp.Regexp
+}{
+	{"prefix vikunja-discuss-", regexp.MustCompile(`^vikunja-discuss-`)},
+	{"form vikunja-<task>-<project>-<variant>-discuss",
+		regexp.MustCompile(`^vikunja-[1-9][0-9]*-[a-z0-9-]+-discuss(?:-retry[0-9]+)?$`)},
+	{"form vik-<task>-<project>-discuss-<variant>", regexp.MustCompile(`^vik-[1-9][0-9]*-[a-z0-9-]+-discuss-[a-z0-9-]+$`)},
+}
+
+// discussForm returns the note of the form of discussNames that name
+// has, if any.
+func discussForm(name string) (string, bool) {
+	for _, d := range discussNames {
+		if d.pattern.MatchString(name) {
+			return d.note, true
+		}
+	}
+	return "", false
+}
 
 // roleLabels maps each role label to its run role.
 var roleLabels = map[string]model.RunRole{
@@ -58,10 +87,14 @@ func (c Config) roleOf(labels map[string]string, taskName string) (model.RunRole
 	if _, ok := c.TaskID(labels); !ok {
 		return model.RoleUnknown, ""
 	}
-	if strings.HasPrefix(taskName, discussNamePrefix) {
-		return model.RoleDiscussion, labelPath(taskKey) + " without " + roleKey + ", name prefix " + discussNamePrefix
+	without := labelPath(taskKey) + " without " + roleKey
+	if discussKey := c.label(labelDiscuss); labels[discussKey] == discussLabelValue {
+		return model.RoleDiscussion, without + ", " + labelPath(discussKey) + " " + discussLabelValue
 	}
-	return model.RoleImplementation, labelPath(taskKey) + " without " + roleKey
+	if note, ok := discussForm(taskName); ok {
+		return model.RoleDiscussion, without + ", name " + note
+	}
+	return model.RoleImplementation, without
 }
 
 // TaskID returns the Vikunja task id the task label of labels holds, and
