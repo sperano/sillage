@@ -163,6 +163,7 @@ describe('agent requests', () => {
 		'vikunja-fu-widgets-104-c5499-retry1',
 		'pr-followup-widgets-7-r5499',
 		'pr-followup-widgets-7-l5499-retry2',
+		'pr-followup-widgets-7-p5499',
 		'pr-followup-widgets-7-cmt5499',
 		'pr-followup-widgets-7-inl5499-retry2',
 		'pr-followup-widgets-7-rev5499',

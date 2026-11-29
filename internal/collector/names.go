@@ -176,7 +176,7 @@ func taskOfID(id string, role model.RunRole) (int64, model.RunRole, bool) {
 }
 
 // prOfName returns the workspace and pull request number a PR
-// follow-up's or bookkeeping Task's name names.
+// follow-up's, conflict run's or bookkeeping Task's name names.
 func prOfName(name string) (workspace string, number int, ok bool) {
 	for _, re := range prRunNames {
 		if m := re.FindStringSubmatch(name); m != nil {
