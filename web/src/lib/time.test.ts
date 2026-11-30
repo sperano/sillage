@@ -1,12 +1,26 @@
 import { expect, test } from 'vitest';
-import { formatDuration, formatTime, intervalAnchor, intervalDuration } from './time';
+import {
+	DEFAULT_TIME_ZONE,
+	formatDuration,
+	formatTime,
+	intervalAnchor,
+	intervalDuration
+} from './time';
 
-test('formatTime shows the second and the zone', () => {
-	expect(formatTime('2026-03-04T15:01:10Z')).toBe('2026-03-04 15:01:10 UTC');
-	expect(formatTime('2026-03-04T15:01:10Z', 'America/Toronto')).toBe('2026-03-04 10:01:10 EST');
+// The tests' browser and Node runs are pinned to this zone (vite.config.ts).
+const TEST_ZONE = 'America/Toronto';
+
+test("the default zone is the browser's", () => {
+	expect(DEFAULT_TIME_ZONE).toBe(TEST_ZONE);
 });
 
-test('a value that is not a time, or an unknown zone, does not throw', () => {
+test('formatTime shows the second and the zone', () => {
+	expect(formatTime('2026-03-04T15:01:10Z')).toBe('2026-03-04 10:01:10 EST');
+	expect(formatTime('2026-03-04T15:01:10Z', 'UTC')).toBe('2026-03-04 15:01:10 UTC');
+	expect(formatTime('2026-03-04T15:01:10Z', TEST_ZONE)).toBe('2026-03-04 10:01:10 EST');
+});
+
+test('a value that is not a time is kept, and an unknown zone falls back to UTC', () => {
 	expect(formatTime('yesterday')).toBe('yesterday');
 	expect(formatTime('2026-03-04T15:01:10Z', 'Not/A_Zone')).toBe('2026-03-04 15:01:10 UTC');
 });

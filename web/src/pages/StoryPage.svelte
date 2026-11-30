@@ -53,8 +53,8 @@
 		if (!settled || hash !== `#${COST_ANCHOR}`) return;
 		void tick().then(() => document.getElementById(COST_ANCHOR)?.scrollIntoView());
 	});
-	// UTC, as the overview, until the reader chooses local time in the graph's toolbar.
-	let zone = $state<Zone>('utc');
+	// The reader's local time until they choose UTC in the graph's toolbar.
+	let zone = $state<Zone>('local');
 </script>
 
 <svelte:head><title>History of {rootLabel(root)} · Sillage</title></svelte:head>

@@ -1,7 +1,15 @@
 import type { Bound, Interval } from './model';
 
-/** The zone every time is shown in unless the page picks another. */
-export const DEFAULT_TIME_ZONE = 'UTC';
+/** The zone a time is shown in when the one asked for is not a zone. */
+export const UTC_TIME_ZONE = 'UTC';
+
+/** The browser's IANA zone: the reader's local time. */
+export function browserTimeZone(): string {
+	return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+/** The zone every time is shown in unless the page picks another: the reader's. */
+export const DEFAULT_TIME_ZONE = browserTimeZone();
 
 const MS_PER_SECOND = 1000;
 const SECONDS_PER_MINUTE = 60;
@@ -41,8 +49,8 @@ export function parseTime(iso: string): number | undefined {
 /**
  * The time to the second, in timeZone, with the zone's name: "2026-03-04
  * 15:01:10 UTC". A string that is not a time is shown as it is, and an
- * unknown zone falls back to the default, so that one bad value cannot
- * blank the page.
+ * unknown zone falls back to UTC, its name shown, so that one bad value
+ * cannot blank the page.
  */
 export function formatTime(iso: string, timeZone: string = DEFAULT_TIME_ZONE): string {
 	const ms = parseTime(iso);
@@ -53,7 +61,7 @@ export function formatTime(iso: string, timeZone: string = DEFAULT_TIME_ZONE): s
 	try {
 		f = formatter(timeZone);
 	} catch {
-		f = formatter(DEFAULT_TIME_ZONE);
+		f = formatter(UTC_TIME_ZONE);
 	}
 	const parts = Object.fromEntries(f.formatToParts(ms).map((p) => [p.type, p.value]));
 	return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second} ${parts.timeZoneName}`;
