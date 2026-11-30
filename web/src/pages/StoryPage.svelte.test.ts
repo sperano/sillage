@@ -107,14 +107,17 @@ test('the list keeps its roving tabindex, and Escape in the graph clears the sel
 		.toHaveTextContent('Select an event, a run, a check or a phase to see its details.');
 });
 
-test("the time zone chosen in the graph is the panels' too", async () => {
+test("local time by default, and the zone chosen in the graph is the panels' too", async () => {
 	await show('implementation-merged');
 	await page.getByRole('button', { name: /Task created/ }).click();
 	await expect.element(detailHeading()).toHaveTextContent('Task created');
 	const detail = page.getByRole('region', { name: 'Detail' });
-	await expect.element(detail).toHaveTextContent(/UTC/);
-	await graph().getByRole('combobox', { name: 'Time zone' }).selectOptions('local');
+	const zone = graph().getByRole('combobox', { name: 'Time zone' });
+	await expect.element(zone).toHaveValue('local');
+	await expect.element(detail).toHaveTextContent(/\d{2}:\d{2}:\d{2} E[SD]T/);
 	await expect.element(detail).not.toHaveTextContent(/UTC/);
+	await zone.selectOptions('utc');
+	await expect.element(detail).toHaveTextContent(/\d{2}:\d{2}:\d{2} UTC/);
 });
 
 test('says so when Sillage has no story of the root', async () => {
@@ -218,7 +221,9 @@ test('a state change lists the deliveries received around it, each selectable', 
 	await expect
 		.element(detail.getByTestId('delivery-outcome'))
 		.toHaveTextContent(/^failed: sillage could not ask for every read/);
-	await expect.element(detail.getByTestId('next-read')).toHaveTextContent(/2026-03-03 19:13:00/);
+	await expect
+		.element(detail.getByTestId('next-read'))
+		.toHaveTextContent(/2026-03-03 14:13:00 EST/);
 });
 
 test('the story shows without its deliveries when they fail', async () => {

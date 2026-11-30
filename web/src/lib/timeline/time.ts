@@ -1,6 +1,8 @@
 // Times on the timeline: the selected zone, the axis ticks and the text of
 // times and durations. Every lane shows the same zone.
 
+import { browserTimeZone, UTC_TIME_ZONE } from '../time';
+
 /** The zone every time on the timeline is shown in. */
 export type Zone = 'local' | 'utc';
 
@@ -90,7 +92,7 @@ export function formatFull(t: number, zone: Zone): string {
 
 /** The zone's name: UTC, or the browser's IANA zone. */
 export function zoneName(zone: Zone): string {
-	return zone === 'utc' ? 'UTC' : Intl.DateTimeFormat().resolvedOptions().timeZone;
+	return zone === 'utc' ? UTC_TIME_ZONE : browserTimeZone();
 }
 
 /** A duration as its two largest units: 45s, 6m 37s, 1h 05m, 2d 3h. */
