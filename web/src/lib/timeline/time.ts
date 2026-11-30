@@ -1,9 +1,9 @@
 // Times on the timeline: the selected zone, the axis ticks and the text of
 // times and durations. Every lane shows the same zone.
 
-/** The zone every time on the timeline is shown in. */
 import { browserTimeZone, UTC_TIME_ZONE } from '../time';
 
+/** The zone every time on the timeline is shown in. */
 export type Zone = 'local' | 'utc';
 
 export const SECOND_MS = 1000;
