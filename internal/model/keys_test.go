@@ -114,6 +114,7 @@ func TestRefValidate(t *testing.T) {
 		{"run", Ref{Kind: RefRun, ID: "a"}, ""},
 		{"pr", Ref{Kind: RefPR, ID: "a"}, ""},
 		{"event", Ref{Kind: RefEvent, ID: "a"}, ""},
+		{"kelos task", Ref{Kind: RefKelosTask, ID: "a"}, "unknown kind"},
 		{"unknown kind", Ref{Kind: "comment", ID: "a"}, "unknown kind"},
 		{"empty kind", Ref{ID: "a"}, "unknown kind"},
 		{"empty id", Ref{Kind: RefRun}, "id is required"},
