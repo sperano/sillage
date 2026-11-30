@@ -102,23 +102,57 @@ func (k PRKey) Validate() error {
 	return nil
 }
 
-// Root is the Vikunja task a story is about.
-type Root struct {
-	Task *TaskKey `json:"task,omitempty"`
+// KelosTaskKey identifies a Kelos Task by name in a cluster and namespace:
+// every attempt of it, since a retry reuses the name (each attempt stays a
+// run of its own, keyed by its UID).
+type KelosTaskKey struct {
+	Cluster   string `json:"cluster"`
+	Namespace string `json:"namespace"`
+	Name      string `json:"name"`
 }
 
-// Validate reports whether the task key is set and valid.
-func (r Root) Validate() error {
-	if r.Task == nil {
-		return fmt.Errorf("root: a task is required")
+func (k KelosTaskKey) String() string {
+	return k.Cluster + "/" + k.Namespace + "/task/" + k.Name
+}
+
+// Validate reports whether every part of the key is set.
+func (k KelosTaskKey) Validate() error {
+	if k.Cluster == "" || k.Namespace == "" || k.Name == "" {
+		return fmt.Errorf("kelos task key %q: cluster, namespace and name are required", k)
 	}
-	return r.Task.Validate()
+	return nil
 }
 
-// Ref returns a reference to the root's task; the zero Ref when it is unset.
+// Ref returns a reference to the Kelos Task, as a root: no correlation
+// points to one.
+func (k KelosTaskKey) Ref() Ref { return Ref{Kind: RefKelosTask, ID: k.String()} }
+
+// Root is what a story is about: a Vikunja task or, for runs no task
+// started (an image build), a Kelos Task. Exactly one is set.
+type Root struct {
+	Task  *TaskKey      `json:"task,omitempty"`
+	Kelos *KelosTaskKey `json:"kelos,omitempty"`
+}
+
+// Validate reports whether exactly one key is set, and it is valid.
+func (r Root) Validate() error {
+	switch {
+	case (r.Task == nil) == (r.Kelos == nil):
+		return fmt.Errorf("root: exactly one of a task and a Kelos Task is required")
+	case r.Task != nil:
+		return r.Task.Validate()
+	}
+	return r.Kelos.Validate()
+}
+
+// Ref returns a reference to the root's key; the zero Ref when none is
+// set.
 func (r Root) Ref() Ref {
-	if r.Task != nil {
+	switch {
+	case r.Task != nil:
 		return r.Task.Ref()
+	case r.Kelos != nil:
+		return r.Kelos.Ref()
 	}
 	return Ref{}
 }
@@ -126,12 +160,16 @@ func (r Root) Ref() Ref {
 // RefKind is the kind of record a Ref points to.
 type RefKind string
 
-// The kinds of record a correlation can link.
+// The kinds of record a Ref points to: a correlation can link all but
+// RefKelosTask.
 const (
 	RefTask  RefKind = "task"
 	RefRun   RefKind = "run"
 	RefPR    RefKind = "pr"
 	RefEvent RefKind = "event"
+	// RefKelosTask is a Kelos Task root's: it keys the root, and no
+	// correlation points to it, so Ref.Validate refuses it.
+	RefKelosTask RefKind = "kelos-task"
 )
 
 // Ref points to a task, page, run, pull request or event by its key's

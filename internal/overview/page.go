@@ -18,7 +18,7 @@ type Filter struct {
 	// out of the window.
 	Project string
 	// Task matches, case-insensitively, part of a row's title or of its
-	// root's key ("tasks/12", a host).
+	// root's key ("tasks/12", a host, a Kelos Task's name).
 	Task string
 	// Executor matches a row with a run of that agent profile.
 	Executor string
@@ -50,13 +50,9 @@ func matchesText(row Row, text string) bool {
 // rowKey is the row's root key: "vikunja.example.com/tasks/12".
 func rowKey(row Row) string { return rootKey(row.Root) }
 
-// rootKey is the root task's key.
-func rootKey(root model.Root) string {
-	if root.Task == nil {
-		return ""
-	}
-	return root.Task.String()
-}
+// rootKey is the root's key: its task's, or its Kelos Task's
+// ("cluster-a/agents/task/img-widgets-1").
+func rootKey(root model.Root) string { return root.Ref().ID }
 
 // Page is one page of an overview's rows.
 type Page struct {

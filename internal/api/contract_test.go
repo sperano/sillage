@@ -27,7 +27,8 @@ const goldenPerm = 0o644
 var update = flag.Bool("update", false, "rewrite the API responses' golden file")
 
 // contractPaths are the requests whose bodies responsesGolden holds: a
-// search with a match and one without, a resolved link, the sources'
+// search with a match and one without, a resolved link, a Kelos Task
+// reference resolved to its own story (an image build's), the sources'
 // freshness, the frontend's configuration, the deliveries of a task with
 // some and of one with none, and the costs of a task with mixed models and
 // of one with unknown prices and late usage.
@@ -35,6 +36,7 @@ var contractPaths = []string{
 	"/api/v1/search?q=retry",
 	"/api/v1/search?q=nothing-matches",
 	"/api/v1/resolve?url=" + url.QueryEscape("https://github.example.com/example-org/widgets/pull/7"),
+	"/api/v1/resolve?url=" + url.QueryEscape("agents/img-widgets-0a1b2c3d"),
 	"/api/v1/coverage",
 	"/api/v1/config",
 	"/api/v1/deliveries/task/vikunja.example.com/102",

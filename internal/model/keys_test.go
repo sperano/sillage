@@ -85,14 +85,19 @@ func TestPRKeyValidate(t *testing.T) {
 func TestRootValidate(t *testing.T) {
 	task := testTaskKey()
 	badTask := TaskKey{}
+	kelos := KelosTaskKey{Cluster: "cluster-a", Namespace: "agents", Name: "img-widgets-1"}
+	badKelos := KelosTaskKey{Cluster: "cluster-a", Namespace: "agents"}
 	tests := []struct {
 		name string
 		root Root
 		want string
 	}{
 		{"task", Root{Task: &task}, ""},
-		{"no task", Root{}, "task is required"},
+		{"kelos task", Root{Kelos: &kelos}, ""},
+		{"none", Root{}, "exactly one of a task and a Kelos Task is required"},
+		{"both", Root{Task: &task, Kelos: &kelos}, "exactly one of a task and a Kelos Task is required"},
 		{"invalid task", Root{Task: &badTask}, "task key"},
+		{"invalid kelos task", Root{Kelos: &badKelos}, "cluster, namespace and name are required"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) { checkErr(t, tt.root.Validate(), tt.want) })
@@ -167,6 +172,8 @@ func TestRootRef(t *testing.T) {
 		want Ref
 	}{
 		{"task", Root{Task: &task}, task.Ref()},
+		{"kelos task", Root{Kelos: &KelosTaskKey{Cluster: "cluster-a", Namespace: "agents", Name: "img-widgets-1"}},
+			Ref{Kind: RefKelosTask, ID: "cluster-a/agents/task/img-widgets-1"}},
 		{"none", Root{}, Ref{}},
 	}
 	for _, tt := range tests {

@@ -25,5 +25,5 @@ func refOf(root model.Root) (model.Ref, bool) {
 	if root.Validate() != nil {
 		return model.Ref{}, false
 	}
-	return root.Task.Ref(), true
+	return root.Ref(), true
 }

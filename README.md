@@ -75,9 +75,10 @@ stay behind the Authentik forward-auth in front of sillage.
 | `/api/v1/stories/task/{instance}/{id}` | The stored `model.Story`, as the golden files under `testdata/fixtures/stories/` |
 | `/api/v1/coverage/task/{instance}/{id}` | The task's coverage: last successful read and gaps per source |
 | `/api/v1/deliveries/task/{instance}/{id}` | The latest 1000 webhook delivery attempts that named the task, oldest first, apart from its story: source, delivery id, event, received time, outcome and why, and the next read of the task from that source (`truncated` when older ones were left out) |
+| `/api/v1/{stories,coverage,deliveries,cost}/kelos/{cluster}/{namespace}/{name}` | The same of a Kelos Task's story: every attempt of a Task that names no Vikunja task nor pull request (an image build), read from Kelos alone |
 | `/api/v1/coverage` | Per source instance, the newest and stalest last read across stored roots |
 | `/api/v1/search?q=&limit=` | Roots by title or key, most recently active first (`q` at most 200 characters) |
-| `/api/v1/resolve?url=` | The task stories that a Vikunja task, GitHub pull request or Kelos Task (`[<namespace>/]<name>`, UID) points to; 404 if none |
+| `/api/v1/resolve?url=` | The stories that a Vikunja task, GitHub pull request or Kelos Task (`[<namespace>/]<name>`, UID) points to (a Kelos Task's own story among them); 404 if none |
 | `/api/v1/overview?from=&to=&project=&task=&executor=&review=&failed=&missing=&after=&limit=` | The tasks active in a window (default: the day before now, at most 31 days), one row each with its runs, pull request states, review waits, state changes and coverage; filtered, most recently active first, in pages of at most 200 (`after` is the previous page's `next`, sent with that page's `window` as `from` and `to`: a cursor of another window is a 400) |
 | `/api/v1/cost/task/{instance}/{id}` | The task's estimated API-equivalent cost at the providers' list prices (never what was billed): totals by run, attempt, model, thread, role and category, each `complete`, `partial` (a lower bound) or `unknown`, with the price table's version and date, its assumptions and the usage feed's state |
 | `/api/v1/version` | The binary's version |

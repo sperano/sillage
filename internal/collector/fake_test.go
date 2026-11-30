@@ -59,6 +59,11 @@ func newStoryCollector(t *testing.T, dirs storyDirs) *Collector {
 	return c
 }
 
+// kelosRoot is the root of Kelos Task name in the test namespace.
+func kelosRoot(name string) model.Root {
+	return model.Root{Kelos: &model.KelosTaskKey{Cluster: testCluster, Namespace: testNamespace, Name: name}}
+}
+
 // taskRoot is a fixture root.
 func taskRoot(id int64) model.Root {
 	return model.Root{Task: &model.TaskKey{Instance: testVikunjaHost, ID: id}}

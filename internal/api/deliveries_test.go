@@ -21,7 +21,7 @@ func TestRootDeliveries(t *testing.T) {
 		path := strings.Replace(storyPath(f.story.Root), "/stories/", "/deliveries/", 1)
 		var got DeliveriesResponse
 		decode(t, get(t, h, path), &got)
-		if got.Root.Task == nil || got.Root.Task.ID != f.story.Root.Task.ID || got.Deliveries == nil || got.Truncated {
+		if got.Root.Ref() != f.story.Root.Ref() || got.Deliveries == nil || got.Truncated {
 			t.Errorf("%s: %+v, want the root, a list and nothing truncated", f.name, got)
 		}
 		if !slices.EqualFunc(got.Deliveries, f.deliveries, sameDelivery) {

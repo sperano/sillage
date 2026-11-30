@@ -183,12 +183,15 @@ func (g unreadGitHub) FetchBranch(context.Context, github.Repository, github.Bra
 
 // A skipped GitHub read keeps what the store holds of the last: every
 // fixture story assembled again over its own records, GitHub unread, has
-// the same records.
+// the same records. A story of a Kelos Task reads no GitHub to skip.
 func TestRecollectSkippingGitHubKeepsTheStory(t *testing.T) {
 	for _, name := range storytest.Names() {
 		t.Run(name, func(t *testing.T) {
-			full := collectStory(t, name)
 			sc := storyCases[name]
+			if sc.Root.Task == nil {
+				t.Skip("a Kelos Task's story reads no GitHub")
+			}
+			full := collectStory(t, name)
 			cl := collectortest.New(t, fixturesDir, sc.Dirs, collectortest.Report{Elsewhere: t.Errorf, Broken: t.Errorf})
 			c, err := New(testConfig(), Sources{Vikunja: cl.Vikunja, Kelos: cl.Kelos, GitHub: unreadGitHub{t}})
 			if err != nil {

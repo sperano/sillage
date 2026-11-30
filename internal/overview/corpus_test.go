@@ -46,6 +46,7 @@ var corpusCases = map[string]corpusCase{
 	"reopened-task":           {"2026-03-12T11:00:00Z", 0, checkCorpusReopened},
 	"second-pr-after-close":   {"2026-03-13T09:00:00Z", 0, checkCorpusSecondPR},
 	"phase-markers":           {"2026-03-14T10:00:00Z", 0, checkCorpusPhases},
+	"image-build":             {"2026-03-12T10:00:00Z", 0, checkCorpusImageBuild},
 }
 
 func (c corpusCase) window(t *testing.T) Window {
@@ -191,6 +192,9 @@ const (
 	corpusRetryRun     = "00000000-0000-4000-8000-00000000104b"
 	corpusAnnouncedPod = "vikunja-widgets-agent-opus-105-x8z2w"
 	corpusPhasedRun    = "00000000-0000-4000-8000-00000000109a"
+	corpusBuildName    = "img-widgets-0a1b2c3d"
+	corpusBuildFailed  = "00000000-0000-4000-8000-00000000111a"
+	corpusBuildRetry   = "00000000-0000-4000-8000-00000000111b"
 	corpusMergedPR     = 7
 	corpusClosedPR     = 62
 	corpusSecondPR     = 63
@@ -244,6 +248,24 @@ func checkCorpusRetry(t *testing.T, w Window, rows []Row) {
 	if got := runUIDs(onlyRow(t, corpusRows(t, before, loadCorpus(t, "failed-run-retry"))).Runs); !slices.Equal(got,
 		[]string{corpusFailedRun}) {
 		t.Errorf("the hour before: runs = %v, want the failure alone", got)
+	}
+}
+
+// The attempts of an image build no task started: one row, the Kelos
+// Task's, with both runs and no completion, its history complete.
+func checkCorpusImageBuild(t *testing.T, _ Window, rows []Row) {
+	row := onlyRow(t, rows)
+	if row.Root.Kelos == nil || row.Root.Kelos.Name != corpusBuildName {
+		t.Errorf("root = %+v, want Kelos Task %s's", row.Root, corpusBuildName)
+	}
+	if got := runUIDs(row.Runs); !slices.Equal(got, []string{corpusBuildFailed, corpusBuildRetry}) {
+		t.Errorf("runs = %v, want the failed attempt and its retry", got)
+	}
+	if row.Completion != nil || row.MissingHistory {
+		t.Errorf("completion %+v, missing history %v, want neither", row.Completion, row.MissingHistory)
+	}
+	if !(Filter{FailedRun: true}).Match(row) || !(Filter{Task: corpusBuildName}).Match(row) {
+		t.Error("the failed and task filters drop the build's row: its key holds its Task name")
 	}
 }
 

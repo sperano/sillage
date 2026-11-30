@@ -22,7 +22,7 @@ above and keep only the shape and the timing that matter for the test.
 `stories/<name>/` holds one fabricated story, the shared contract between
 the source adapters, the store and the web UI:
 
-- `input.json`: the story's Vikunja task root and its normalized records (`internal/model`
+- `input.json`: the story's root (a Vikunja task, or a Kelos Task no task started) and its normalized records (`internal/model`
   `Records`: events, runs, pull requests with their checks, correlations,
   coverage, and the phase markers joined to the runs, each with the join
   the store makes of it), in any order, with a `description` of what the
@@ -53,6 +53,7 @@ story, and assert the invariant the story exists for:
 | `checks-forbidden` | GitHub refused a pull request's check runs (403) while the pull request and its review were readable: both stay in the story, its checks are absent, and GitHub's coverage, still read, says the check runs were forbidden. |
 | `reopened-task` | After completion, reopening and a second completion, Vikunja exposes only the latest `done_at`; the story states that limitation and invents no earlier event, and since its one read saw the task done, it reads done, not reopened. |
 | `second-pr-after-close` | A closed-unmerged pull request followed by a second pull request on the same branch does not complete the task. |
+| `image-build` | A Kelos Task that names no task nor pull request is its own story's root: its failed attempt (TaskRecord only) and its retry are two runs, with no event, pull request or correlation, and only Kelos is covered. |
 | `phase-markers` | A run's phases come only from its markers: a complete pair is known to known, a start alone is in progress while the run runs and its pod is the last one seen with it, and interrupted once it ended or a retried Job's next pod was seen (never closed at its end), an end alone has an unknown start, an end before its start or of another kind keeps both edges with no interval; a marker joined by Task name and time makes its phase uncertain. The store joins the markers as the fixture does. |
 
 The multi-task overview reads the same corpus: `internal/overview`

@@ -110,6 +110,8 @@ func TestRootsOfRuns(t *testing.T) {
 		{"one attempt's UID", RunQuery{UID: "00000000-0000-4000-8000-00000000104b"}, []string{"failed-run-retry"}},
 		{"a placeholder's name", RunQuery{Name: "vikunja-widgets-agent-opus-105"}, []string{"announced-run-only"}},
 		{"unknown name", RunQuery{Name: "vikunja-widgets-agent-opus-1"}, nil},
+		{"an image build's name", RunQuery{Namespace: testNamespace, Name: "img-widgets-0a1b2c3d"}, []string{"image-build"}},
+		{"an image build attempt's UID", RunQuery{UID: "00000000-0000-4000-8000-00000000111a"}, []string{"image-build"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

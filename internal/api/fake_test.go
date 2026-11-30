@@ -140,7 +140,7 @@ func newFakeStore(t *testing.T) *fakeStore {
 }
 
 func rootKey(r model.Root) string {
-	return r.Task.Ref().String()
+	return r.Ref().String()
 }
 
 func (f *fakeStore) find(root model.Root) (fixture, bool) {

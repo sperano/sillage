@@ -135,7 +135,8 @@ func rootID(ctx context.Context, tx pgx.Tx, root model.Root) (int64, error) {
 	return id, err
 }
 
-// rootRef is the reference of a valid root's key.
+// rootRef is the reference of a valid root's key: a task's, or a Kelos
+// Task's.
 func rootRef(root model.Root) model.Ref {
-	return root.Task.Ref()
+	return root.Ref()
 }

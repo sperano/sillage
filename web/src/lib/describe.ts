@@ -152,9 +152,11 @@ export function refLabel(story: Story, ref: Ref): string {
 			const p = story.pullRequests.find((x) => prKeyString(x.key) === ref.id);
 			return p ? `Pull request ${p.key.repository}#${p.key.number}` : `pull request ${ref.id}`;
 		}
-		case 'task':
-			return taskKeyString(story.root.task) === ref.id
-				? `Task ${story.root.task.id} (this story)`
+		case 'task': {
+			const { task } = story.root;
+			return task && taskKeyString(task) === ref.id
+				? `Task ${task.id} (this story)`
 				: `task ${ref.id}`;
+		}
 	}
 }

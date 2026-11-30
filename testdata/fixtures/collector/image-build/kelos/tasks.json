@@ -1,0 +1,31 @@
+{
+  "apiVersion": "kelos.dev/v1alpha2",
+  "kind": "TaskList",
+  "metadata": {},
+  "items": [
+    {
+      "apiVersion": "kelos.dev/v1alpha2",
+      "kind": "Task",
+      "metadata": {
+        "name": "img-widgets-0a1b2c3d",
+        "namespace": "agents",
+        "uid": "00000000-0000-4000-8000-00000000111b",
+        "creationTimestamp": "2026-03-12T10:20:05Z",
+        "labels": {
+          "builds.example.com/build": "17"
+        }
+      },
+      "spec": {
+        "type": "claude-code",
+        "prompt": "Fabricated prompt: never read into a run."
+      },
+      "status": {
+        "phase": "Succeeded",
+        "podName": "img-widgets-0a1b2c3d-w8x2z",
+        "jobName": "img-widgets-0a1b2c3d",
+        "startTime": "2026-03-12T10:20:20Z",
+        "completionTime": "2026-03-12T10:31:47Z"
+      }
+    }
+  ]
+}

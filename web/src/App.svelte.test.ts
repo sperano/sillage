@@ -104,6 +104,23 @@ test('/open resolves the link and shows its story in place of /open', async () =
 	expect(history.entries()).toEqual(['/task/vikunja.example.com/102']);
 });
 
+test("/open resolves an image build's Kelos Task to its own story", async () => {
+	const story = `${API_BASE}/stories/kelos/cluster-a/agents/img-widgets-0a1b2c3d`;
+	const { history, server } = await renderAt(
+		`/open?url=${encodeURIComponent('agents/img-widgets-0a1b2c3d')}`,
+		{
+			// What the Go handler answers for this reference.
+			[`${API_BASE}/resolve`]: (url) => json(goldenResponse(url.pathname + url.search)),
+			[story]: () => json(goldenStory('image-build'))
+		}
+	);
+	await expect
+		.element(page.getByRole('heading', { level: 1 }))
+		.toHaveTextContent('History of Kelos Task img-widgets-0a1b2c3d in cluster-a/agents');
+	expect(history.entries()).toEqual(['/kelos/cluster-a/agents/img-widgets-0a1b2c3d']);
+	expect(server.requests.filter((r) => r.path === story)).toHaveLength(1);
+});
+
 test('an unknown path says so', async () => {
 	await renderAt('/tasks/102');
 	await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('Not found');

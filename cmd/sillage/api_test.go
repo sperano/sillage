@@ -161,8 +161,8 @@ func checkRootCollected(t *testing.T, st *store.Store, story collectortest.Story
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(want.Story.Events) == 0 {
-		t.Fatalf("the collector assembles no event of %s", rootKey(story.Root))
+	if len(want.Story.Events)+len(want.Story.Runs) == 0 {
+		t.Fatalf("the collector assembles no event nor run of %s", rootKey(story.Root))
 	}
 	got, err := st.Story(t.Context(), story.Root)
 	if err != nil {
@@ -288,7 +288,7 @@ func rowPRs(t *testing.T, rows []overview.Row, key string) []int {
 }
 
 func rootKey(root model.Root) string {
-	return root.Task.String()
+	return root.Ref().ID
 }
 
 // TestOverviewOverTheCollectedCorpus runs the collection loop over each

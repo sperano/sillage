@@ -170,7 +170,8 @@ func (l *Loop) cycleSources(read *cycleKelos) collector.Sources {
 }
 
 // kelosDue returns the roots Kelos names that are due: never read or
-// named by other runs than at their last read, GitHub included; with a
+// named by other runs than at their last read, a task's GitHub included
+// (a Kelos Task's story reads none); with a
 // Kelos gap open (a failed Kelos read or a restart), which this read can
 // close, or not read for a refresh interval, GitHub kept; or due for the
 // GitHub backstop.
@@ -181,7 +182,9 @@ func (l *Loop) kelosDue(discovered []collector.Discovered) map[model.Ref]*due {
 		d := &due{root: disc.Root, kelosRuns: runs}
 		st := l.roots[disc.Root.Ref()]
 		if st == nil || st.KelosRuns != runs {
-			d.readGitHub(triggerRun)
+			if disc.Root.Task != nil {
+				d.readGitHub(triggerRun)
+			}
 			dues[disc.Root.Ref()] = d
 			continue
 		}

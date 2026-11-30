@@ -1,0 +1,36 @@
+{
+  "apiVersion": "kelos.dev/v1alpha2",
+  "kind": "TaskRecordList",
+  "metadata": {},
+  "items": [
+    {
+      "apiVersion": "kelos.dev/v1alpha2",
+      "kind": "TaskRecord",
+      "metadata": {
+        "name": "00000000-0000-4000-8000-00000000111a",
+        "namespace": "agents",
+        "uid": "11111111-0000-4000-8000-00000000111a",
+        "creationTimestamp": "2026-03-12T10:09:31Z",
+        "labels": {
+          "builds.example.com/build": "17"
+        }
+      },
+      "spec": {
+        "taskRef": {
+          "name": "img-widgets-0a1b2c3d",
+          "uid": "00000000-0000-4000-8000-00000000111a"
+        },
+        "type": "claude-code",
+        "phase": "Failed",
+        "startTime": "2026-03-12T10:01:10Z",
+        "completionTime": "2026-03-12T10:09:31Z",
+        "model": "example-model-2[1m]",
+        "usage": {
+          "costUSD": "180m",
+          "inputTokens": 900,
+          "outputTokens": 200
+        }
+      }
+    }
+  ]
+}
