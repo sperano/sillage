@@ -57,6 +57,7 @@ import {
 	type PullRequest,
 	type Ref,
 	type Related,
+	type KelosTaskKey,
 	type Root,
 	type Run,
 	type RunKey,
@@ -86,7 +87,20 @@ export const prKey: Decoder<PRKey> = object({
 	number: positiveInteger
 });
 
-export const root: Decoder<Root> = object({ task: taskKey });
+export const kelosTaskKey: Decoder<KelosTaskKey> = object({
+	cluster: text,
+	namespace: text,
+	name: text
+});
+
+const rootFields = object({}, { task: taskKey, kelos: kelosTaskKey });
+
+export const root: Decoder<Root> = (value, path) => {
+	const { task, kelos } = rootFields(value, path);
+	if (task !== undefined && kelos === undefined) return { task };
+	if (kelos !== undefined && task === undefined) return { kelos };
+	return fail(path, 'exactly one of task and kelos is required');
+};
 
 const ref: Decoder<Ref> = object({ kind: oneOf(REF_KINDS), id: text });
 

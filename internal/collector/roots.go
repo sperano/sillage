@@ -3,6 +3,7 @@ package collector
 import (
 	"cmp"
 	"maps"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -21,8 +22,10 @@ type Discovered struct {
 // Discover returns the roots the runs of one Kelos read name, in ref
 // order: the Vikunja task of a run's task label, of its branch
 // kelos/vikunja-<id>, or of its Task name by the task and comment
-// spawners' and Gordon's conventions. A run can name several roots, and is listed with
-// each.
+// spawners' and Gordon's conventions. A run can name several roots, and is
+// listed with each. A run that names no task, nor a pull request (by its
+// Origin or its name), names its own Kelos Task as its root: an image
+// build has no other story.
 func (c *Collector) Discover(snap kelos.Snapshot) ([]Discovered, error) {
 	recs, err := kelos.Normalize(c.cfg.Kelos, snap)
 	if err != nil {
@@ -30,9 +33,17 @@ func (c *Collector) Discover(snap kelos.Snapshot) ([]Discovered, error) {
 	}
 	labelled := c.labelledTasks(snap)
 	placements := kelos.Placements(c.cfg.Kelos, snap)
+	joined := make(map[model.Ref]bool, len(recs.Correlations))
+	for _, corr := range recs.Correlations {
+		joined[corr.From] = true
+	}
 	found := make(map[model.Ref]*Discovered)
 	for _, r := range recs.Runs {
-		for _, root := range c.rootsOfRun(r, labelled[r.Key], placements[r.Key].Branch) {
+		roots := c.rootsOfRun(r, labelled[r.Key], placements[r.Key].Branch)
+		if len(roots) == 0 && r.TaskName != "" && !joined[r.Key.Ref()] && !namesOther(r.TaskName) {
+			roots = []model.Root{KelosRoot(r)}
+		}
+		for _, root := range roots {
 			d, ok := found[root.Ref()]
 			if !ok {
 				d = &Discovered{Root: root}
@@ -89,6 +100,22 @@ func (c *Collector) rootsOfRun(r model.Run, labelled int64, branch string) []mod
 		out = append(out, model.Root{Task: &model.TaskKey{Instance: c.cfg.VikunjaInstance, ID: id}})
 	}
 	return out
+}
+
+// KelosRoot is the root of r's Kelos Task: every attempt of its name in
+// its cluster and namespace.
+func KelosRoot(r model.Run) model.Root {
+	return model.Root{Kelos: &model.KelosTaskKey{Cluster: r.Key.Cluster, Namespace: r.Key.Namespace, Name: r.TaskName}}
+}
+
+// namesOther reports whether a Task name names a task or a pull request
+// by the spawners' and Gordon's conventions, even one taskOfName does not
+// read as a task's: such a run belongs to that story, not to its own.
+func namesOther(name string) bool {
+	if _, _, ok := prOfName(name); ok {
+		return true
+	}
+	return slices.ContainsFunc(notTaskRunNames, func(re *regexp.Regexp) bool { return re.MatchString(name) })
 }
 
 // branchID returns the id that branch names, when it is the branch of

@@ -20,6 +20,11 @@ func TestDiscover(t *testing.T) {
 			task("vikunja-fu-widgets-9-c12", "uid-name", "", nil, 0, 5),
 			task("wiki-fu-widgets-57-c13", "uid-retired", "kelos/wiki-57", nil, 0, 5),
 			task("unrelated", "uid-none", "main", nil, 0, 5),
+			task("img-widgets-0a1b2c3d", "uid-build", "", nil, 0, 5),
+			task("img-widgets-0a1b2c3d", "uid-build-retry", "", nil, 6, 9),
+			annotate(task("followed-up", "uid-origin", "", nil, 0, 5), prOrigin("3")),
+			task("pr-widgets-conflict-3-0a1b2c3d-4e5f6a7b", "uid-pr-name", "", nil, 0, 5),
+			task("vik-12-widgets-review-agent-3-0a1b2c3d", "uid-review", "", nil, 0, 5),
 		},
 		Records: []kelos.TaskRecord{record("gone", "uid-record", taskLabels("10"), 0, 5)},
 	}
@@ -27,11 +32,17 @@ func TestDiscover(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// A run that names no task gets its own Kelos Task's root, unless its
+	// Origin or its name names a pull request: those runs' stories are
+	// their pull requests' tasks'.
 	want := map[model.Ref][]string{
-		taskRoot(7).Ref():  {"uid-label"},
-		taskRoot(8).Ref():  {"uid-branch"},
-		taskRoot(9).Ref():  {"uid-name"},
-		taskRoot(10).Ref(): {"uid-record"},
+		taskRoot(7).Ref():                         {"uid-label"},
+		taskRoot(8).Ref():                         {"uid-branch"},
+		taskRoot(9).Ref():                         {"uid-name"},
+		taskRoot(10).Ref():                        {"uid-record"},
+		kelosRoot("unrelated").Ref():              {"uid-none"},
+		kelosRoot("wiki-fu-widgets-57-c13").Ref(): {"uid-retired"},
+		kelosRoot("img-widgets-0a1b2c3d").Ref():   {"uid-build", "uid-build-retry"},
 	}
 	if len(got) != len(want) {
 		t.Fatalf("Discover() = %d roots %v, want %d", len(got), refsOf(got), len(want))
@@ -63,8 +74,8 @@ func TestDiscoverReadsTheTasksLabelsOverItsRecords(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got) != 0 {
-		t.Errorf("Discover() = %v, want no root: the Task has no task label, whatever its record kept", refsOf(got))
+	if want := []model.Ref{kelosRoot("unrelated").Ref()}; !slices.Equal(refsOf(got), want) {
+		t.Errorf("Discover() = %v, want %v: the Task has no task label, whatever its record kept", refsOf(got), want)
 	}
 }
 

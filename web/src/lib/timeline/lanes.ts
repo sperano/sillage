@@ -10,6 +10,7 @@ import {
 	coverageKey,
 	eventTime,
 	type Event,
+	type KelosTaskKey,
 	type PRKey,
 	type Run,
 	type Story,
@@ -161,8 +162,26 @@ function prRow(ctx: Context, key: PRKey): Row {
 	}));
 }
 
+/** A Kelos Task root's row: the runs' own rows say all there is of it. */
+function kelosTaskRow(ctx: Context, key: KelosTaskKey): Row {
+	return ctx.ensure(`kelos-task:${key.cluster}/${key.namespace}/${key.name}`, () => ({
+		section: 'task',
+		title: `Kelos Task ${key.name}`,
+		subtitle: `${key.cluster}/${key.namespace}`,
+		sources: [coverageKey('kelos', key.cluster)]
+	}));
+}
+
+/** The root's own row, first: a task's. A Kelos Task's has none of its own. */
 function addRoot(ctx: Context): void {
-	taskRow(ctx, ctx.story.root.task).order = Number.NEGATIVE_INFINITY;
+	const { task } = ctx.story.root;
+	if (task) taskRow(ctx, task).order = Number.NEGATIVE_INFINITY;
+}
+
+/** The row of what the story is about. */
+function rootRow(ctx: Context): Row {
+	const { task, kelos } = ctx.story.root;
+	return task ? taskRow(ctx, task) : kelosTaskRow(ctx, kelos);
 }
 
 /**
@@ -293,7 +312,7 @@ function entityRow(ctx: Context, e: Event): Row {
 	const { task, pr } = e.related;
 	if (pr) return prRow(ctx, pr);
 	if (task) return taskRow(ctx, task);
-	return taskRow(ctx, ctx.story.root.task);
+	return rootRow(ctx);
 }
 
 /**

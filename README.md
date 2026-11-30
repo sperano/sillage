@@ -75,10 +75,11 @@ stay behind the Authentik forward-auth in front of sillage.
 | `/api/v1/stories/task/{instance}/{id}` | The stored `model.Story`, as the golden files under `testdata/fixtures/stories/` |
 | `/api/v1/coverage/task/{instance}/{id}` | The task's coverage: last successful read and gaps per source |
 | `/api/v1/deliveries/task/{instance}/{id}` | The latest 1000 webhook delivery attempts that named the task, oldest first, apart from its story: source, delivery id, event, received time, outcome and why, and the next read of the task from that source (`truncated` when older ones were left out) |
+| `/api/v1/{stories,coverage,deliveries,cost}/kelos/{cluster}/{namespace}/{name}` | The same of a Kelos Task's story: every attempt of a Task that names no Vikunja task nor pull request (an image build), read from Kelos alone |
 | `/api/v1/coverage` | Per source instance, the newest and stalest last read across stored roots |
 | `/api/v1/search?q=&limit=` | Roots by title or key, most recently active first (`q` at most 200 characters) |
-| `/api/v1/resolve?url=` | The task stories that a Vikunja task, GitHub pull request or Kelos Task (`[<namespace>/]<name>`, UID) points to; 404 if none |
-| `/api/v1/overview?from=&to=&project=&task=&executor=&review=&failed=&missing=&after=&limit=` | The tasks active in a window (default: the day before now, at most 31 days), one row each with its runs, pull request states, review waits, state changes and coverage; filtered, most recently active first, in pages of at most 200 (`after` is the previous page's `next`, sent with that page's `window` as `from` and `to`: a cursor of another window is a 400) |
+| `/api/v1/resolve?url=` | The stories that a Vikunja task, GitHub pull request or Kelos Task (`[<namespace>/]<name>`, UID) points to (a Kelos Task's own story among them); 404 if none |
+| `/api/v1/overview?from=&to=&project=&task=&executor=&review=&failed=&missing=&after=&limit=` | The roots active in a window (a task, or a Kelos Task no task started; default: the day before now, at most 31 days), one row each with its runs, pull request states, review waits, state changes and coverage; filtered, most recently active first, in pages of at most 200 (`after` is the previous page's `next`, sent with that page's `window` as `from` and `to`: a cursor of another window is a 400) |
 | `/api/v1/cost/task/{instance}/{id}` | The task's estimated API-equivalent cost at the providers' list prices (never what was billed): totals by run, attempt, model, thread, role and category, each `complete`, `partial` (a lower bound) or `unknown`, with the price table's version and date, its assumptions and the usage feed's state |
 | `/api/v1/version` | The binary's version |
 | `/api/v1/config` | The frontend's configuration: the Kelos console's base URL per cluster name (`kelosConsoles`, empty without one) |
@@ -213,9 +214,10 @@ delivery names the root, a run is new or changed, or the task changed;
 otherwise its stored records stand. Once a day (the backstop) GitHub is
 asked, with the last read's ETags, whether the root's pull requests
 changed: `304 Not Modified` costs no rate limit and advances the
-coverage, a change reads them whole. A root whose task is done, whose
-pull requests are closed or merged and whose runs finished gets no
-backstop unless its GitHub coverage has a gap open; no backstop read is
+coverage, a change reads them whole. A Kelos Task root (one no task
+started) reads no GitHub, so it gets no backstop. A root whose task is
+done, whose pull requests are closed or merged and whose runs finished
+gets no backstop unless its GitHub coverage has a gap open; no backstop read is
 made while less than 20% of the rate limit's window is left, and a
 restart spreads the overdue backstop reads over the interval. The reads
 a delivery, a run or a task change asks for stop at 10%: the rest are

@@ -37,6 +37,7 @@ func TestResolve(t *testing.T) {
 		{"kelos task in its namespace", "agents/vikunja-widgets-agent-opus-104", LinkKelosTask,
 			[]string{"failed-run-retry"}},
 		{"kelos task uid", "00000000-0000-4000-8000-00000000104b", LinkKelosTask, []string{"failed-run-retry"}},
+		{"image build no task started", "agents/img-widgets-0a1b2c3d", LinkKelosTask, []string{"image-build"}},
 		{"kelos placeholder run", "vikunja-widgets-agent-opus-105", LinkKelosTask, []string{"announced-run-only"}},
 		{"kelos console URL", "https://kelos.example.com/agents/tasks/vikunja-widgets-agent-opus-102", LinkKelosTask,
 			[]string{"implementation-merged"}},

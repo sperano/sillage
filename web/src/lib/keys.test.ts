@@ -6,7 +6,7 @@ import type { Ref, Story } from './model';
 function known(story: Story): Set<string> {
 	const refs = new Set<string>();
 	const add = (kind: Ref['kind'], id: string) => refs.add(`${kind}:${id}`);
-	add('task', taskKeyString(story.root.task));
+	if (story.root.task) add('task', taskKeyString(story.root.task));
 	for (const e of story.events) {
 		add('event', eventKey(e));
 		if (e.related.task) add('task', taskKeyString(e.related.task));
@@ -23,6 +23,7 @@ test('every golden story is loaded', () => {
 		'checks-forbidden',
 		'discuss-no-pr',
 		'failed-run-retry',
+		'image-build',
 		'implementation-merged',
 		'phase-markers',
 		'reopened-task',

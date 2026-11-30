@@ -33,10 +33,21 @@ export interface PRKey {
 	number: number;
 }
 
-/** What a story is about: a Vikunja task. */
-export interface Root {
-	task: TaskKey;
+/**
+ * Identifies a Kelos Task by name: every attempt of it, since a retry
+ * reuses the name.
+ */
+export interface KelosTaskKey {
+	cluster: string;
+	namespace: string;
+	name: string;
 }
+
+/**
+ * What a story is about: a Vikunja task or, for runs no task started (an
+ * image build), a Kelos Task. Exactly one is set.
+ */
+export type Root = { task: TaskKey; kelos?: never } | { kelos: KelosTaskKey; task?: never };
 
 /** The kinds of record a Ref points to. */
 export const REF_KINDS = ['task', 'run', 'pr', 'event'] as const;

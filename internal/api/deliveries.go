@@ -24,11 +24,7 @@ type DeliveriesResponse struct {
 	Truncated bool `json:"truncated,omitempty"`
 }
 
-func (a *api) taskDeliveries(r *http.Request) (any, error) {
-	root, err := taskRoot(r)
-	if err != nil {
-		return nil, err
-	}
+func (a *api) deliveries(r *http.Request, root model.Root) (any, error) {
 	// One more than listed tells whether any was left out.
 	ds, err := a.cfg.Store.Deliveries(r.Context(), root, MaxDeliveries+1)
 	if err != nil {

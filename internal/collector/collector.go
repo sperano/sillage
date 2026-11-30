@@ -147,6 +147,15 @@ type Result struct {
 	Searches int
 }
 
+// collectRoot reads the records of root's kind: a task's, or a Kelos
+// Task's.
+func (a *assembly) collectRoot(ctx context.Context, root model.Root, repos []github.Repository) error {
+	if root.Kelos != nil {
+		return a.collectKelosTask(ctx, *root.Kelos)
+	}
+	return a.collectTask(ctx, *root.Task, repos)
+}
+
 // Collect reads root's records from every source and assembles its story.
 // repos are read for the root's branch besides those its runs' workspaces
 // name. An error means the story could not be assembled: an invalid root,
@@ -163,10 +172,8 @@ func (c *Collector) collect(ctx context.Context, root model.Root, kept Kept, rep
 	}
 	a := newAssembly(c, root)
 	a.kept = kept
-	if root.Task != nil {
-		if err := a.collectTask(ctx, *root.Task, repos); err != nil {
-			return Result{}, err
-		}
+	if err := a.collectRoot(ctx, root, repos); err != nil {
+		return Result{}, err
 	}
 	story, err := a.build()
 	if err != nil {

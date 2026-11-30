@@ -47,6 +47,15 @@ describe('golden stories', () => {
 		expect(row.spans.every((sp) => sp.start === undefined && sp.end === undefined)).toBe(true);
 	});
 
+	test('image-build has a row per attempt and no task row', () => {
+		const rows = buildRows(golden('image-build'));
+		expect(inSection(rows, 'task')).toEqual([]);
+		expect(rows.map((r) => [r.section, r.subtitle])).toEqual([
+			['runs', 'unknown · attempt 1 · failed'],
+			['runs', 'unknown · attempt 2 · succeeded']
+		]);
+	});
+
 	test('implementation-merged has a check row per commit under its pull request', () => {
 		const pulls = inSection(buildRows(golden('implementation-merged')), 'pulls');
 		expect(pulls.map((r) => r.title)).toEqual([
@@ -187,6 +196,26 @@ describe('event placement', () => {
 		const e = event({ source: 'kelos', kind: 'run.observed', related: { run: run().key } });
 		const rows = buildRows(story({ events: [e] }));
 		expect(rows.map((x) => [x.id, x.events])).toEqual([['task:vikunja.example.com/tasks/1', [e]]]);
+	});
+
+	test("an event of nothing the story holds goes to a Kelos Task root's row", () => {
+		const e = event({
+			source: 'kelos',
+			instance: 'cluster-a',
+			kind: 'run.observed',
+			related: { run: run().key }
+		});
+		const root = { kelos: { cluster: 'cluster-a', namespace: 'agents', name: 'img-widgets-1' } };
+		const rows = buildRows({ ...story({ events: [e] }), root });
+		expect(rows.map((x) => [x.id, x.title, x.subtitle, x.sources, x.events])).toEqual([
+			[
+				'kelos-task:cluster-a/agents/img-widgets-1',
+				'Kelos Task img-widgets-1',
+				'cluster-a/agents',
+				['kelos/cluster-a'],
+				[e]
+			]
+		]);
 	});
 
 	test('an automation run goes to the automation lane', () => {

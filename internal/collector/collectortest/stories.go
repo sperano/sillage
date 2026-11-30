@@ -49,6 +49,11 @@ var Stories = map[string]Story{
 		Vikunja: "collector/phase-markers/vikunja", Kelos: "collector/phase-markers/kelos",
 		GitHub: "collector/phase-markers/github", Markers: "collector/phase-markers/markers",
 	}},
+	"image-build": {kelosRoot("img-widgets-0a1b2c3d"), Dirs{Kelos: "collector/image-build/kelos"}},
+}
+
+func kelosRoot(name string) model.Root {
+	return model.Root{Kelos: &model.KelosTaskKey{Cluster: Cluster, Namespace: Namespace, Name: name}}
 }
 
 func taskRoot(id int64) model.Root {

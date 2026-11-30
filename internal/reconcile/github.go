@@ -75,9 +75,10 @@ func spread(d time.Duration) time.Duration { return rand.N(d) }
 
 // backstopDue reports whether st's root is due for a GitHub backstop
 // read. A settled root is not, unless a gap is open on its GitHub
-// coverage (a restart, a failed read): one read closes it.
+// coverage (a restart, a failed read): one read closes it. A Kelos Task's
+// never is: its story reads no GitHub.
 func (l *Loop) backstopDue(st *rootState) bool {
-	if l.src.GitHub == nil || (st.Settled && !st.githubGapOpen(l.ccfg.GitHubInstance)) {
+	if l.src.GitHub == nil || st.Root.Task == nil || (st.Settled && !st.githubGapOpen(l.ccfg.GitHubInstance)) {
 		return false
 	}
 	return !l.now().Before(st.backstop)

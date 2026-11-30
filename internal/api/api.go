@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/sperano/sillage/internal/cost"
+	"github.com/sperano/sillage/internal/model"
 	"github.com/sperano/sillage/internal/store"
 )
 
@@ -23,12 +24,18 @@ const (
 	// RouteTaskCost answers a task's estimated API-equivalent cost, by
 	// run, attempt, model, thread and category (internal/cost).
 	RouteTaskCost = "GET /api/v1/cost/task/{instance}/{id}"
-	RouteCoverage = "GET /api/v1/coverage"
-	RouteResolve  = "GET /api/v1/resolve"
-	RouteSearch   = "GET /api/v1/search"
-	RouteOverview = "GET /api/v1/overview"
-	RouteVersion  = "GET /api/v1/version"
-	RouteConfig   = "GET /api/v1/config"
+	// The same of a Kelos Task's story: the attempts of a Task no task
+	// started (an image build).
+	RouteKelosStory      = "GET /api/v1/stories/kelos/{cluster}/{namespace}/{name}"
+	RouteKelosCoverage   = "GET /api/v1/coverage/kelos/{cluster}/{namespace}/{name}"
+	RouteKelosDeliveries = "GET /api/v1/deliveries/kelos/{cluster}/{namespace}/{name}"
+	RouteKelosCost       = "GET /api/v1/cost/kelos/{cluster}/{namespace}/{name}"
+	RouteCoverage        = "GET /api/v1/coverage"
+	RouteResolve         = "GET /api/v1/resolve"
+	RouteSearch          = "GET /api/v1/search"
+	RouteOverview        = "GET /api/v1/overview"
+	RouteVersion         = "GET /api/v1/version"
+	RouteConfig          = "GET /api/v1/config"
 )
 
 const (
@@ -93,10 +100,18 @@ func New(cfg Config) http.Handler {
 	}
 	a := &api{cfg: cfg, prices: cost.MustDefaultTable()}
 	mux := http.NewServeMux()
-	a.handle(mux, RouteTaskStory, a.needStore(a.taskStory))
-	a.handle(mux, RouteTaskCoverage, a.needStore(a.taskCoverage))
-	a.handle(mux, RouteTaskDeliveries, a.needStore(a.taskDeliveries))
-	a.handle(mux, RouteTaskCost, a.needStore(a.taskCost))
+	for _, rr := range []struct {
+		task, kelos string
+		e           rootEndpoint
+	}{
+		{RouteTaskStory, RouteKelosStory, a.story},
+		{RouteTaskCoverage, RouteKelosCoverage, a.coverage},
+		{RouteTaskDeliveries, RouteKelosDeliveries, a.deliveries},
+		{RouteTaskCost, RouteKelosCost, a.cost},
+	} {
+		a.handle(mux, rr.task, a.needStore(rr.e.of(taskRoot)))
+		a.handle(mux, rr.kelos, a.needStore(rr.e.of(kelosRoot)))
+	}
 	a.handle(mux, RouteCoverage, a.needStore(a.freshness))
 	a.handle(mux, RouteResolve, a.needStore(a.resolve))
 	a.handle(mux, RouteSearch, a.needStore(a.search))
@@ -110,6 +125,20 @@ func New(cfg Config) http.Handler {
 // endpoint answers a request with the value to send as JSON, or an error
 // that problemOf turns into a status.
 type endpoint func(r *http.Request) (any, error)
+
+// rootEndpoint answers a request about one root.
+type rootEndpoint func(r *http.Request, root model.Root) (any, error)
+
+// of is e for the root that parse reads from the request's path.
+func (e rootEndpoint) of(parse func(*http.Request) (model.Root, error)) endpoint {
+	return func(r *http.Request) (any, error) {
+		root, err := parse(r)
+		if err != nil {
+			return nil, err
+		}
+		return e(r, root)
+	}
+}
 
 // handle serves pattern by e, within the request timeout.
 func (a *api) handle(mux *http.ServeMux, pattern string, e endpoint) {

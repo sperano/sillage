@@ -312,6 +312,18 @@ describe('a story the Go model would reject', () => {
 			'unexpected field page'
 		],
 		[
+			'a root of both a task and a Kelos Task',
+			(s) =>
+				set(s, ['root', 'kelos'], { cluster: 'cluster-a', namespace: 'agents', name: 'img-1' }),
+			'exactly one of task and kelos is required'
+		],
+		['a root of neither', (s) => set(s, ['root'], {}), 'exactly one of task and kelos is required'],
+		[
+			'a Kelos Task root without its name',
+			(s) => set(s, ['root'], { kelos: { cluster: 'cluster-a', namespace: 'agents' } }),
+			'name'
+		],
+		[
 			'an id beyond what JavaScript represents',
 			(s) => set(s, ['root', 'task', 'id'], 2 ** 53),
 			'expected a safe integer'

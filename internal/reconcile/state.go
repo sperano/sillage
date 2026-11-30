@@ -98,11 +98,16 @@ func rootKey(root model.Root) string { return rootPrefix + root.Ref().String() }
 func heartbeatKey(cluster string) string { return heartbeatPrefix + cluster }
 
 // checkpoint is s as the store keeps it: under its root's own source
-// instance, and tied to the root, so that the store drops it with the
-// root.
+// instance (a task's Vikunja, a Kelos Task's cluster), and tied to the
+// root, so that the store drops it with the root.
 func (s *rootState) checkpoint() Checkpoint {
 	root := s.Root
-	cp := Checkpoint{Source: model.SourceVikunja, Instance: root.Task.Instance, Root: &root, Value: encode(s)}
+	cp := Checkpoint{Source: model.SourceVikunja, Root: &root, Value: encode(s)}
+	if root.Kelos != nil {
+		cp.Source, cp.Instance = model.SourceKelos, root.Kelos.Cluster
+	} else {
+		cp.Instance = root.Task.Instance
+	}
 	return cp
 }
 

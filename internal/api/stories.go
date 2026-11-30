@@ -72,20 +72,8 @@ type VersionResponse struct {
 	API     string `json:"api"`
 }
 
-func (a *api) taskStory(r *http.Request) (any, error) {
-	root, err := taskRoot(r)
-	if err != nil {
-		return nil, err
-	}
+func (a *api) story(r *http.Request, root model.Root) (any, error) {
 	return a.cfg.Store.Story(r.Context(), root)
-}
-
-func (a *api) taskCoverage(r *http.Request) (any, error) {
-	root, err := taskRoot(r)
-	if err != nil {
-		return nil, err
-	}
-	return a.coverage(r, root)
 }
 
 func (a *api) coverage(r *http.Request, root model.Root) (any, error) {
@@ -150,6 +138,22 @@ func taskRoot(r *http.Request) (model.Root, error) {
 		return model.Root{}, err
 	}
 	return model.Root{Task: &model.TaskKey{Instance: instance, ID: id}}, nil
+}
+
+// kelosRoot reads the Kelos Task a path names: a cluster as sillage names
+// it (taken as written), a namespace and a Task name.
+func kelosRoot(r *http.Request) (model.Root, error) {
+	cluster, namespace, name := r.PathValue("cluster"), r.PathValue("namespace"), r.PathValue("name")
+	switch {
+	case len(cluster) > maxInstance || !instancePattern.MatchString(cluster):
+		return model.Root{}, badRequest("the cluster must be a name of at most %d characters, without a slash or space",
+			maxInstance)
+	case !dnsLabelPattern.MatchString(namespace):
+		return model.Root{}, badRequest("%s is not a Kubernetes namespace", echo(namespace))
+	case !isTaskName(name):
+		return model.Root{}, badRequest("%s is not a Kelos Task name", echo(name))
+	}
+	return model.Root{Kelos: &model.KelosTaskKey{Cluster: cluster, Namespace: namespace, Name: name}}, nil
 }
 
 // instanceParam is the path's instance, a host in lower case as the

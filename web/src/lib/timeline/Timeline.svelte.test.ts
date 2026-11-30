@@ -16,6 +16,7 @@ const STORIES = [
 	'checks-forbidden',
 	'discuss-no-pr',
 	'failed-run-retry',
+	'image-build',
 	'implementation-merged',
 	'phase-markers',
 	'reopened-task',

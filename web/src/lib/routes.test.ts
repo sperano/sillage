@@ -29,6 +29,20 @@ describe('parseRoute', () => {
 			{ name: 'open', url: 'https://vikunja.example.com/tasks/102' }
 		],
 		['/open', { name: 'open', url: '' }],
+		[
+			'/kelos/cluster-a/agents/img-widgets-0a1b2c3d',
+			{
+				name: 'kelos',
+				key: { cluster: 'cluster-a', namespace: 'agents', name: 'img-widgets-0a1b2c3d' }
+			}
+		],
+		[
+			'/kelos/cluster%2Fa/agents/img-widgets-0a1b2c3d/',
+			{
+				name: 'kelos',
+				key: { cluster: 'cluster/a', namespace: 'agents', name: 'img-widgets-0a1b2c3d' }
+			}
+		],
 		['/overview', { name: 'overview', query: DEFAULT_QUERY }],
 		[
 			'/overview?executor=agent-cedar&review=true&group=executor',
@@ -55,6 +69,10 @@ describe('parseRoute', () => {
 		'/page/wiki.example.com/41',
 		'/page/wiki.example.com/41/en/extra',
 		'/open/more',
+		'/kelos',
+		'/kelos/cluster-a/agents',
+		'/kelos/cluster-a//img-widgets-0a1b2c3d',
+		'/kelos/cluster-a/agents/img-widgets-0a1b2c3d/extra',
 		'/elsewhere'
 	])('%s is not a route', (href) => {
 		expect(route(href)).toEqual({ name: 'not-found', path: new URL(href, ORIGIN).pathname });
@@ -65,6 +83,8 @@ describe('hrefs', () => {
 	test('round-trip through parseRoute', () => {
 		const task = { instance: 'vikunja.example.com:8443', id: 7 };
 		expect(route(rootHref({ task }))).toEqual({ name: 'task', key: task });
+		const kelos = { cluster: 'cluster/a', namespace: 'agents', name: 'img-widgets-0a1b2c3d' };
+		expect(route(rootHref({ kelos }))).toEqual({ name: 'kelos', key: kelos });
 		expect(route(homeHref('a&b=c'))).toEqual({ name: 'home', query: 'a&b=c' });
 		expect(route(openHref('https://x.example.com/?a=1#b'))).toEqual({
 			name: 'open',

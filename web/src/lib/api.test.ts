@@ -20,6 +20,8 @@ const TASK: Root = { task: { instance: 'vikunja.example.com', id: 102 } };
 const OTHER_TASK: Root = { task: { instance: 'vikunja.example.com', id: 103 } };
 const SHORT_TIMEOUT_MS = 20;
 const PULL_LINK = 'https://github.example.com/example-org/widgets/pull/7';
+/** An image build's Kelos Task reference, as fonderie links it. */
+const BUILD_REF = 'agents/img-widgets-0a1b2c3d';
 
 // answering returns a fetch that answers every request with respond's
 // response and records the paths asked for.
@@ -274,6 +276,7 @@ describe('the Go responses', () => {
 				`${API_BASE}/deliveries/task/vikunja.example.com/101`,
 				`${API_BASE}/deliveries/task/vikunja.example.com/102`,
 				`${API_BASE}/resolve?${new URLSearchParams({ url: PULL_LINK })}`,
+				`${API_BASE}/resolve?${new URLSearchParams({ url: BUILD_REF })}`,
 				`${API_BASE}/search?q=nothing-matches`,
 				`${API_BASE}/search?q=retry`
 			].sort()
@@ -296,6 +299,21 @@ describe('the Go responses', () => {
 				{
 					root: { task: { instance: 'vikunja.example.com', id: 102 } },
 					title: 'implementation-merged'
+				}
+			]
+		});
+	});
+
+	test("an image build's Kelos Task reference decodes to its own root", async () => {
+		const resolution = await createApi({ fetch: answeringGolden() }).resolve(BUILD_REF);
+		expect(resolution).toEqual({
+			kind: 'kelos-task',
+			roots: [
+				{
+					root: {
+						kelos: { cluster: 'cluster-a', namespace: 'agents', name: 'img-widgets-0a1b2c3d' }
+					},
+					title: 'image-build'
 				}
 			]
 		});

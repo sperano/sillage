@@ -28,6 +28,7 @@ var invariants = map[string]func(*testing.T, model.Story){
 	"reopened-task":           checkReopenedTask,
 	"second-pr-after-close":   checkSecondPRAfterClose,
 	"phase-markers":           checkPhaseMarkers,
+	"image-build":             checkImageBuild,
 }
 
 // Names returns the fixture stories that have an invariant, sorted.
@@ -134,6 +135,33 @@ func checkFailedRunRetry(t *testing.T, s model.Story) {
 		if len(runs) != 1 || runs[0].To != s.Runs[i].Key.Ref() {
 			t.Errorf("announcement %s links %v, want only %s", e.Key(), runs, s.Runs[i].Key)
 		}
+	}
+}
+
+// checkImageBuild: a Kelos Task no task started is its story's root; its
+// attempts are two runs of its name, never merged; nothing names a task or
+// a pull request, so only Kelos is read.
+func checkImageBuild(t *testing.T, s model.Story) {
+	k := s.Root.Kelos
+	if k == nil || s.Root.Task != nil {
+		t.Fatalf("root = %+v, want a Kelos Task's", s.Root)
+	}
+	if len(s.Runs) != 2 || s.Runs[0].Key == s.Runs[1].Key {
+		t.Fatalf("runs = %v, want two distinct attempts", s.Runs)
+	}
+	for _, r := range s.Runs {
+		if r.TaskName != k.Name || r.Key.Cluster != k.Cluster || r.Key.Namespace != k.Namespace || r.Key.UID == "" {
+			t.Errorf("run %s of Task %q, want an attempt of %s keyed by its UID", r.Key, r.TaskName, k)
+		}
+	}
+	if s.Runs[0].Outcome != model.OutcomeFailed || s.Runs[1].Outcome != model.OutcomeSucceeded {
+		t.Errorf("outcomes %s then %s, want failed then succeeded", s.Runs[0].Outcome, s.Runs[1].Outcome)
+	}
+	if len(s.Events) != 0 || len(s.PullRequests) != 0 || len(s.Correlations) != 0 {
+		t.Errorf("events %v, pull requests %v, correlations %v, want none", s.Events, s.PullRequests, s.Correlations)
+	}
+	if len(s.Coverage) != 1 || !hasCoverage(s, model.SourceKelos) {
+		t.Errorf("coverage = %v, want Kelos's alone", s.Coverage)
 	}
 }
 

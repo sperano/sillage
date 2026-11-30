@@ -56,3 +56,23 @@ func TestTaskCostUsageFailureHidesItsError(t *testing.T) {
 		t.Errorf("body %s quotes the store's error", rec.Body)
 	}
 }
+
+// imageBuildCost is the cost route of the image-build fixture's Kelos Task.
+const imageBuildCost = "/api/v1/cost/kelos/cluster-a/agents/img-widgets-0a1b2c3d"
+
+func TestKelosTaskCostServesItsRoot(t *testing.T) {
+	var got cost.TaskCost
+	decode(t, get(t, New(Config{Store: newFakeStore(t)}), imageBuildCost), &got)
+	wantRoot := model.KelosTaskKey{Cluster: "cluster-a", Namespace: "agents", Name: "img-widgets-0a1b2c3d"}
+	if got.Root.Kelos == nil || *got.Root.Kelos != wantRoot || got.Root.Task != nil {
+		t.Errorf("root = %+v, want Kelos Task %+v", got.Root, wantRoot)
+	}
+	uids := make([]string, 0, len(got.Runs))
+	for _, r := range got.Runs {
+		uids = append(uids, r.Key.UID)
+	}
+	want := []string{"00000000-0000-4000-8000-00000000111a", "00000000-0000-4000-8000-00000000111b"}
+	if !slices.Equal(uids, want) {
+		t.Errorf("runs = %v, want the image build's attempts %v", uids, want)
+	}
+}

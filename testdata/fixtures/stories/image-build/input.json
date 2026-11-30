@@ -1,0 +1,87 @@
+{
+  "description": "An image build no task started: a Kelos Task of its own name, whose first attempt failed (known from its TaskRecord alone, the Task retried) and whose retry succeeded. Its story is the Kelos Task's: two runs, no task, no pull request, Kelos alone read.",
+  "root": {
+    "kelos": {
+      "cluster": "cluster-a",
+      "namespace": "agents",
+      "name": "img-widgets-0a1b2c3d"
+    }
+  },
+  "events": [],
+  "runs": [
+    {
+      "key": {
+        "cluster": "cluster-a",
+        "namespace": "agents",
+        "uid": "00000000-0000-4000-8000-00000000111a"
+      },
+      "taskName": "img-widgets-0a1b2c3d",
+      "role": "unknown",
+      "interval": {
+        "start": {
+          "state": "known",
+          "at": "2026-03-12T10:01:10Z"
+        },
+        "end": {
+          "state": "known",
+          "at": "2026-03-12T10:09:31Z"
+        }
+      },
+      "outcome": "failed",
+      "model": "example-model-2[1m]",
+      "usage": {
+        "costUSD": "0.180",
+        "inputTokens": 900,
+        "outputTokens": 200
+      },
+      "evidence": [
+        {
+          "source": "kelos",
+          "instance": "cluster-a",
+          "ref": "taskrecords/agents/00000000-0000-4000-8000-00000000111a",
+          "note": "uid 00000000-0000-4000-8000-00000000111a supplies taskName (spec.taskRef.name), outcome (spec.phase Failed), start (spec.startTime), end (spec.completionTime), model (spec.model), usage (spec.usage); times are the controller's lifecycle times (start and completion), not CPU or phase timings; Task not found (deleted after its TTL): created, pod, job and message unknown"
+        }
+      ]
+    },
+    {
+      "key": {
+        "cluster": "cluster-a",
+        "namespace": "agents",
+        "uid": "00000000-0000-4000-8000-00000000111b"
+      },
+      "taskName": "img-widgets-0a1b2c3d",
+      "pod": "img-widgets-0a1b2c3d-w8x2z",
+      "job": "img-widgets-0a1b2c3d",
+      "role": "unknown",
+      "created": "2026-03-12T10:20:05Z",
+      "interval": {
+        "start": {
+          "state": "known",
+          "at": "2026-03-12T10:20:20Z"
+        },
+        "end": {
+          "state": "known",
+          "at": "2026-03-12T10:31:47Z"
+        }
+      },
+      "outcome": "succeeded",
+      "evidence": [
+        {
+          "source": "kelos",
+          "instance": "cluster-a",
+          "ref": "tasks/agents/img-widgets-0a1b2c3d",
+          "note": "uid 00000000-0000-4000-8000-00000000111b supplies taskName (metadata.name), created (metadata.creationTimestamp), pod (status.podName), job (status.jobName), outcome (status.phase Succeeded), start (status.startTime), end (status.completionTime); times are lifecycle times (the API server's creation, the controller's start and completion), not CPU or phase timings; no TaskRecord found (Kelos writes one only for a completed Task that reported usage)"
+        }
+      ]
+    }
+  ],
+  "pullRequests": [],
+  "correlations": [],
+  "coverage": [
+    {
+      "source": "kelos",
+      "instance": "cluster-a",
+      "lastSuccessfulRead": "2026-03-12T10:40:00Z"
+    }
+  ]
+}

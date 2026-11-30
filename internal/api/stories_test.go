@@ -20,8 +20,11 @@ import (
 // host's zone fails here too.
 func TestMain(m *testing.M) { testzone.Main(m) }
 
-// storyPath is the API path of root's story.
+// storyPath is the API path of root's story: a task's, or a Kelos Task's.
 func storyPath(root model.Root) string {
+	if k := root.Kelos; k != nil {
+		return "/api/v1/stories/kelos/" + k.Cluster + "/" + k.Namespace + "/" + k.Name
+	}
 	return "/api/v1/stories/task/" + root.Task.Instance + "/" + strconv.FormatInt(root.Task.ID, 10)
 }
 
@@ -63,8 +66,30 @@ func TestStoryNotFound(t *testing.T) {
 		"/api/v1/stories/task/vikunja.example.com/999",
 		"/api/v1/stories/task/vikunja.example.org/101",
 		"/api/v1/coverage/task/vikunja.example.com/999",
+		"/api/v1/stories/kelos/cluster-a/agents/img-widgets-ffffffff",
+		"/api/v1/stories/kelos/cluster-b/agents/img-widgets-0a1b2c3d",
+		"/api/v1/coverage/kelos/cluster-a/other/img-widgets-0a1b2c3d",
 	} {
 		wantProblem(t, get(t, h, path), http.StatusNotFound)
+	}
+}
+
+func TestKelosStoryBadRequest(t *testing.T) {
+	h := New(Config{Store: newFakeStore(t)})
+	for path, want := range map[string]string{
+		"/api/v1/stories/kelos/cluster%20a/agents/img-widgets-0a1b2c3d":                                "the cluster must be a name of at most",
+		"/api/v1/stories/kelos/" + strings.Repeat("c", maxInstance+1) + "/agents/img-widgets-0a1b2c3d": "the cluster must be",
+		"/api/v1/stories/kelos/cluster-a/Agents/img-widgets-0a1b2c3d":                                  `"Agents" is not a Kubernetes namespace`,
+		"/api/v1/stories/kelos/cluster-a/agents/img_widgets":                                           `"img_widgets" is not a Kelos Task name`,
+		"/api/v1/cost/kelos/cluster-a/agents/" + strings.Repeat("a", 64):                               "is not a Kelos Task name",
+	} {
+		rec := get(t, h, path)
+		wantProblem(t, rec, http.StatusBadRequest)
+		var p struct{ Detail string }
+		if err := json.Unmarshal(rec.Body.Bytes(), &p); err != nil || !strings.HasPrefix(p.Detail, want) &&
+			!strings.HasSuffix(p.Detail, want) {
+			t.Errorf("GET %s: detail %q (%v), want one saying %q", path, p.Detail, err, want)
+		}
 	}
 }
 

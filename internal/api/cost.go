@@ -4,15 +4,12 @@ import (
 	"net/http"
 
 	"github.com/sperano/sillage/internal/cost"
+	"github.com/sperano/sillage/internal/model"
 )
 
-// taskCost answers a task's estimated API-equivalent cost: its story's
-// runs, priced from the usage events the store holds of them.
-func (a *api) taskCost(r *http.Request) (any, error) {
-	root, err := taskRoot(r)
-	if err != nil {
-		return nil, err
-	}
+// cost answers a root's estimated API-equivalent cost: its story's runs,
+// priced from the usage events the store holds of them.
+func (a *api) cost(r *http.Request, root model.Root) (any, error) {
 	story, err := a.cfg.Store.Story(r.Context(), root)
 	if err != nil {
 		return nil, err
